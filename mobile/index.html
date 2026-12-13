@@ -302,6 +302,15 @@ body{background:#050607!important;font-family:'Manrope',-apple-system,BlinkMacSy
  .nav button{font-size:11px!important;padding:9px 3px!important}
  .nav b{font-size:20px!important}
 }
+
+/* iPhone safe-area spacing and manual refresh */
+@media(max-width:900px), (pointer:coarse){
+ .main{padding-top:calc(env(safe-area-inset-top, 0px) + 26px)!important}
+ #day .day-head{margin-top:0!important}
+ .day-head-actions{display:flex;align-items:center;gap:9px}
+ .refresh-app{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid #2b4145;background:#111b1f;color:#8ce9df;font-size:21px;line-height:1;display:grid;place-items:center}
+ .refresh-app:active{background:#1b3939}
+}
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
@@ -329,7 +338,7 @@ body{background:#050607!important;font-family:'Manrope',-apple-system,BlinkMacSy
 <div class="section card"><div class="sectionhead"><h2>December checkpoints</h2><span class="pill">Sample structure · Replace with Trello data</span></div><div class="calendar" id="calendar"></div></div>
 </section>
 <section class="view" id="day">
-<div class="day-head"><div class="day-heading"><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><div class="day-gauge"><div class="score-ring" id="scoreRing"><b id="ringPercent">0%</b></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong><span>daily actions</span></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
+<div class="day-head"><div class="day-heading"><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><div class="day-head-actions"><button class="refresh-app" id="refreshApp" aria-label="Refresh app" title="Refresh">↻</button><div class="day-gauge"><div class="score-ring" id="scoreRing"><b id="ringPercent">0%</b></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong><span>daily actions</span></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
 
 <div class="day-columns"><div class="card"><div class="sectionhead"><h2>Ideal Day Template</h2><span class="pill" id="habitCount">0 / 9</span></div><p class="muted">Your daily foundations. Tick them off as you complete them.</p><div id="habitList"></div></div>
 <div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow"><input id="newTask" placeholder="Add a planned task…"><button class="btn primary" id="addTask">Add to plan</button></div></div></div><div class="card task-planner"><div class="sectionhead"><h2>Task Planner</h2><span class="pill" id="plannedCount">0 planned</span></div><p class="muted">Keep tasks here until you decide to schedule them for a day.</p><div id="plannedTasks"></div></div></section>
@@ -364,7 +373,8 @@ function render(){
  document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>{let [y,m,dd]=el.dataset.d.split("-").map(Number);selected=new Date(y,m-1,dd);render()});
  $("#taskMetric").textContent=done+"/"+total;$("#weekMetric").textContent=p+"%";$("#dashTasks").innerHTML=d.tasks.slice(0,4).map(x=>'<div class="task"><span>'+esc(x.t)+'</span></div>').join("");
 }
-function renderPlanner(){const host=$("#plannedTasks");if(!host)return;$("#plannedCount").textContent=plannedTasks.length+" planned";host.innerHTML=plannedTasks.length?plannedTasks.map((x,i)=>'<div class="planned-row"><span class="planned-name">'+esc(x.t)+'</span><button class="btn primary" data-schedule="'+i+'">Add to My Day</button></div>').join(""):'<div class="planned-empty">No planned tasks yet. Add one above when you think of it.</div>';document.querySelectorAll("[data-schedule]").forEach(b=>b.onclick=()=>{const item=plannedTasks.splice(+b.dataset.schedule,1)[0];data().tasks.push({t:item.t,tag:"Planned",done:false});save();render()})}
+function renderPlanner(){const host=$("#plannedTasks");if(!host)return;$("#plannedCount").textContent=plannedTasks.length+" planned";host.innerHTML=plannedTasks.length?plannedTasks.map((x,i)=>'<div class="planned-row"><span class="planned-name">'+esc(x.t)+'</span><button class="btn primary" data-schedule="'+i+'">Add to My Day</button></div>').join(""):'<div class="planned-empty">No planned tasks yet. Add one above when you think of it.</div>';const refreshButton=$("#refreshApp");if(refreshButton)refreshButton.onclick=()=>window.location.reload();
+document.querySelectorAll("[data-schedule]").forEach(b=>b.onclick=()=>{const item=plannedTasks.splice(+b.dataset.schedule,1)[0];data().tasks.push({t:item.t,tag:"Planned",done:false});save();render()})}
 $("#addTask").onclick=()=>{let v=$("#newTask").value.trim();if(!v)return;plannedTasks.push({t:v});$("#newTask").value="";save();renderPlanner()};
 $("#newTask").addEventListener("keydown",e=>{if(e.key==="Enter")$("#addTask").click()});
 $("#prevWeek").onclick=()=>{selected.setDate(selected.getDate()-7);render()};$("#nextWeek").onclick=()=>{selected.setDate(selected.getDate()+7);render()};
