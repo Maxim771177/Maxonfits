@@ -42,6 +42,46 @@
  .inputrow input{min-width:0}
 }
 @media(min-width:601px) and (max-width:850px){.side{position:sticky;top:0}}
+
+/* Native-feeling mobile layout inspired by the supplied reference */
+@media (max-width: 900px), (pointer: coarse) {
+ html,body{width:100%;min-width:0;overflow-x:hidden}
+ .app{display:block!important;min-height:100dvh}
+ .side{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:auto!important;z-index:100;padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(8,10,12,.97)!important;border:0!important;border-top:1px solid #24282c!important;backdrop-filter:blur(18px);gap:0!important}
+ .side>div:first-child,.sidefoot{display:none!important}
+ .nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;overflow:visible!important}
+ .nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:7px 2px!important;white-space:normal!important;text-align:center!important;font-size:10px!important;line-height:1.1!important;border-radius:10px!important}
+ .nav button:nth-child(1),.nav button:nth-child(4),.nav button:nth-child(6),.nav button:nth-child(7){display:none!important}
+ .nav button:nth-child(2){display:flex!important}
+ .nav button:nth-child(3),.nav button:nth-child(5){display:flex!important}
+ .nav b{display:block!important;width:auto!important;margin:0!important;font-size:18px!important;line-height:1.1!important}
+ .main{width:100%!important;max-width:none!important;margin:0!important;padding:18px 14px calc(88px + env(safe-area-inset-bottom))!important}
+ .top{display:none!important}
+ .view{min-height:calc(100dvh - 100px)}
+ .view:not(.active){display:none!important}
+ #day .eyebrow{font-size:10px;letter-spacing:1.8px}
+ #day .day-head{margin:0 2px 14px}
+ #day .day-head .title{font-size:27px;margin:0}
+ #day .day-calendar{padding:12px;margin-bottom:12px;background:#111518;border-color:#20272b;border-radius:18px}
+ #day .calendar-nav{margin-bottom:12px}
+ #day .week-calendar{gap:5px}
+ #day .week-calendar .day{background:#191f23;border-radius:12px;padding:9px 2px;min-height:58px;font-size:10px}
+ #day .week-calendar .day b{font-size:16px;margin-top:4px}
+ #day .week-calendar .day.selected{background:#173c39;border-color:#17c3bd;color:#65e2d6}
+ #day .day-score{padding:16px;margin-bottom:12px;border-radius:18px;background:linear-gradient(145deg,#172126,#111719);border-color:#253238}
+ #day .score-number{font-size:43px;margin:7px 0}
+ #day .score-ring{width:76px;height:76px;flex:0 0 76px;font-size:16px}
+ #day .day-columns{display:grid;grid-template-columns:1fr!important;gap:12px}
+ #day .day-columns .card{padding:16px;border-radius:18px;background:#111619;border-color:#20292d}
+ #day .day-columns h2{font-size:17px}
+ #day .day-subtitle{font-size:12px;margin:3px 0 12px}
+ #day .habit-row{padding:10px 0;min-height:48px;gap:10px}
+ #day .habit-row input{width:20px;height:20px;flex:0 0 20px}
+ #day .habit-row span{font-size:13px}
+ #day .habit-row small{font-size:10px}
+ #day .task{padding:12px 0}
+ #day .inputrow input{min-width:0}
+}
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
@@ -113,6 +153,9 @@ document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset
 function toast(s){$("#toast").textContent=s;$("#toast").style.display="block";setTimeout(()=>$("#toast").style.display="none",2600)}function connect(){toast("Trello OAuth is not configured in this preview.")}$("#trelloBtn").onclick=connect;$("#trelloBtn2").onclick=connect;
 function saveNote(){let v=$("#journalText").value.trim();if(!v)return;let p=document.createElement("p");p.className="card";p.textContent=v;$("#notes").prepend(p);$("#journalText").value=""}
 let now=new Date();$("#date").textContent=now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});$("#greeting").textContent=now.getHours()<12?"Good morning.":now.getHours()<18?"Good afternoon.":"Good evening.";let cal="";for(let i=1;i<=31;i++){let x=new Date(now.getFullYear(),now.getMonth(),i);cal+='<div class="day">'+x.toLocaleDateString("en",{weekday:"short"})+'<b>'+i+'</b></div>'}$("#calendar").innerHTML=cal;load();render();
-if(window.matchMedia("(max-width: 600px)").matches){show("day")}
-window.matchMedia("(max-width: 600px)").addEventListener("change",e=>{if(e.matches)show("day");else show("dashboard")});
+
+/* Coarse-pointer devices should open the focused mobile Today screen */
+const mobileDevice=window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
+if(mobileDevice){show("day");}
+
 </script></body></html>
