@@ -138,6 +138,60 @@ body{background:radial-gradient(ellipse at 70% -20%,rgba(32,181,169,.12),transpa
  .day-columns{gap:12px}
  .day-columns>.card{padding:16px}
 }
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--font-ui:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-display:'Manrope','DM Sans',sans-serif}
+body,button,input,textarea,select{font-family:var(--font-ui)}
+.title,h1,h2,.brand,.metric,.score-ring{font-family:var(--font-display)}
+body{font-size:16px;letter-spacing:.005em}
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 18px}
+.day-heading .title{font-size:34px;font-weight:800;letter-spacing:-1.5px;margin:0 0 3px}
+#dayDateLabel{font-size:14px;font-weight:500;letter-spacing:.01em}
+.day-gauge{display:flex;align-items:center;gap:12px;min-width:180px;justify-content:flex-end}
+.score-ring{display:grid!important;width:66px;height:66px;flex:0 0 66px;border-radius:50%;place-items:center;position:relative;background:conic-gradient(var(--teal) 0%,#263b40 0);font-size:15px;box-shadow:0 0 22px rgba(53,214,200,.08)}
+.score-ring:after{content:"";position:absolute;inset:6px;background:#101a1e;border-radius:50%}
+.score-ring b{z-index:1;font-size:15px;font-weight:800}
+.gauge-copy{display:flex;flex-direction:column;gap:2px;min-width:95px}
+.gauge-copy strong{font:700 14px var(--font-display);white-space:nowrap;color:var(--text)}
+.gauge-copy span{font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.day-score{display:none!important}
+.habit-row,.task{display:flex;flex-direction:row-reverse;justify-content:space-between;gap:14px;font-size:15px}
+.habit-row>span{flex:1;font-size:15px;line-height:1.4}
+.habit-row>span strong{font-size:15px;font-weight:650}
+.habit-row small{font-size:12px;color:var(--muted)}
+.habit-row input,.task input{appearance:none!important;-webkit-appearance:none!important;width:21px;height:21px;flex:0 0 21px;border:1.6px solid #557775;border-radius:50%!important;background:#102024;cursor:pointer;position:relative;margin:0}
+.habit-row input:checked,.task input:checked{background:var(--teal);border-color:var(--teal)}
+.habit-row input:checked:after,.task input:checked:after{content:"✓";position:absolute;inset:0;color:#062321;font-size:13px;font-weight:900;text-align:center;line-height:19px}
+.task .taskname{flex:1;font-size:15px}
+.task .pill{margin-left:0}
+.task-planner{margin-top:14px}
+.planned-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(123,165,164,.13)}
+.planned-row:last-child{border-bottom:0}
+.planned-row .planned-name{flex:1;font-size:14px;font-weight:550}
+.planned-row .btn{padding:7px 10px;font-size:12px;white-space:nowrap}
+.planned-empty{font-size:13px;color:var(--muted);padding:8px 0}
+.inputrow input{font-size:15px;min-height:44px}
+.sectionhead h2{font-family:var(--font-display);font-weight:750;font-size:18px}
+@media(max-width:850px){
+ .day-head{align-items:center;margin-bottom:16px;gap:8px}
+ .day-heading .title{font-size:29px}
+ .day-gauge{min-width:0;gap:9px}
+ .score-ring{width:62px;height:62px;flex-basis:62px}
+ .gauge-copy{min-width:82px}
+ .gauge-copy strong{font-size:12px}
+ .gauge-copy span{font-size:10px}
+ .habit-row,.task{gap:11px;padding:11px 0}
+ .habit-row>span,.habit-row>span strong,.task .taskname{font-size:14px}
+ .habit-row small{font-size:11px}
+ .task-planner{margin-top:11px}
+}
+@media(max-width:390px){
+ .day-heading .title{font-size:26px}
+ .day-gauge{gap:7px}
+ .score-ring{width:56px;height:56px;flex-basis:56px}
+ .gauge-copy strong{font-size:11px}
+ .gauge-copy{min-width:75px}
+}
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
@@ -165,11 +219,10 @@ body{background:radial-gradient(ellipse at 70% -20%,rgba(32,181,169,.12),transpa
 <div class="section card"><div class="sectionhead"><h2>December checkpoints</h2><span class="pill">Sample structure · Replace with Trello data</span></div><div class="calendar" id="calendar"></div></div>
 </section>
 <section class="view" id="day">
-<div class="eyebrow">DAILY EXECUTION</div><div class="day-head"><div><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><span class="pill">IDEAL DAY</span></div>
-<div class="card day-score"><div style="flex:1"><div class="eyebrow">TODAY'S EXECUTION</div><div class="score-number"><span id="dayPercent">0</span><small>%</small></div><div class="muted" id="dayScoreText">0 of 11 actions completed</div><div class="progress"><i id="dayScoreBar" style="width:0%"></i></div><div class="muted" id="dayScoreCaption">Every action builds momentum.</div></div><div class="score-ring" id="scoreRing"><b id="ringPercent">0%</b></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
+<div class="day-head"><div class="day-heading"><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><div class="day-gauge"><div class="score-ring" id="scoreRing"><b id="ringPercent">0%</b></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong><span>daily actions</span></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
 
 <div class="day-columns"><div class="card"><div class="sectionhead"><h2>Ideal Day Template</h2><span class="pill" id="habitCount">0 / 9</span></div><p class="muted">Your daily foundations. Tick them off as you complete them.</p><div id="habitList"></div></div>
-<div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow"><input id="newTask" placeholder="Add a task for today…"><button class="btn primary" id="addTask">Add</button></div></div></div></section>
+<div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow"><input id="newTask" placeholder="Add a planned task…"><button class="btn primary" id="addTask">Add to plan</button></div></div></div><div class="card task-planner"><div class="sectionhead"><h2>Task Planner</h2><span class="pill" id="plannedCount">0 planned</span></div><p class="muted">Keep tasks here until you decide to schedule them for a day.</p><div id="plannedTasks"></div></div></section>
 <section class="view" id="goals"><div class="eyebrow">FROM VISION TO EXECUTION</div><h1 class="title">Goals & milestones</h1><p class="muted">A nested path from 5-year vision to the next action. Demo hierarchy for now.</p><div class="list"><div class="card"><b>5-year vision</b><p class="muted">Define the life and outcomes you want to build.</p><div class="progress"><i style="width:18%"></i></div><small class="muted">Long-term direction · 18% illustrative</small></div><div class="card" style="margin-left:18px"><b>3-year milestones</b><p class="muted">Major capabilities, financial position and projects.</p></div><div class="card" style="margin-left:36px"><b>2027 annual outcomes</b><p class="muted">Measurable results for the year.</p></div><div class="card" style="margin-left:54px"><b>Quarter → Month → Week → Day</b><p class="muted">Break outcomes into deliverables, weekly commitments and daily tasks.</p></div></div></section>
 <section class="view" id="week"><div class="eyebrow">REFLECT · LEARN · PLAN</div><h1 class="title">Weekly review</h1><div class="two"><div class="card"><h2>Review prompts</h2><label class="label">What went well?</label><textarea class="field" rows="3" placeholder="Wins and progress…"></textarea><p><label class="label">What didn't go to plan?</label></p><textarea class="field" rows="3" placeholder="Obstacles and unfinished tasks…"></textarea><p><label class="label">What will I change next week?</label></p><textarea class="field" rows="3" placeholder="Lessons and adjustments…"></textarea><button class="btn primary" onclick="toast('Review saved in this demo session.')">Save review</button></div><div class="card"><h2>Next week's priorities</h2><p class="muted">Choose 3 outcomes that move your monthly goals forward.</p><input class="field" placeholder="Priority 1"><p><input class="field" placeholder="Priority 2"></p><input class="field" placeholder="Priority 3"></div></div></section>
 <section class="view" id="projects"><div class="eyebrow">CONNECTED WORKSPACE</div><h1 class="title">Projects & Trello</h1><div class="card"><div class="syncbox"><div style="font-size:30px">▦</div><div style="flex:1"><b>Trello integration</b><div class="muted" style="font-size:13px">Not connected yet. This prototype cannot access your Trello account until OAuth/API credentials and an integration backend are configured.</div></div><span class="pill"><i class="syncdot"></i> Awaiting connection</span></div><div class="section"><button class="btn primary" id="trelloBtn2">Connect Trello</button></div></div><div class="section card"><h2>How sync will work</h2><div class="list"><div>↔ Import existing boards, lists and cards.</div><div>↔ Map Trello cards to LIFE goals, milestones and projects.</div><div>↔ Sync task status, due dates and descriptions both ways.</div><div>↔ Keep an activity log and prevent duplicate updates.</div></div></div></section>
@@ -180,35 +233,36 @@ body{background:radial-gradient(ellipse at 70% -20%,rgba(32,181,169,.12),transpa
 const $=s=>document.querySelector(s);
 const habits=[["affirmations","Affirmations","Set your mindset","✦"],["meditation","Meditation","Quiet focus","◉"],["breathing","Breathing practice","Reset and recharge","〰"],["training","Training / movement","Strength, cardio or mobility","↗"],["reading","Reading & learning","Invest in your growth","▤"],["deepwork","Deep work","Focused progress on priorities","⌁"],["nutrition","Healthy nutrition","Eat according to your plan","◇"],["water","Drink enough water","Stay hydrated","💧"],["journal","Journal & gratitude","Reflect on the day","✎"]];
 const defaults=[{t:"Plan the day's top 3 outcomes",tag:"Planning",done:false},{t:"Move one important project forward",tag:"Priority",done:false}];
-let selected=new Date();selected.setHours(0,0,0,0);let store={};
+let selected=new Date();selected.setHours(0,0,0,0);let store={};let plannedTasks=[];
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-function load(){try{store=JSON.parse(localStorage.getItem("maxfit-days")||"{}")}catch(e){store={}}}
-function save(){localStorage.setItem("maxfit-days",JSON.stringify(store))}
+function load(){try{store=JSON.parse(localStorage.getItem("maxfit-days")||"{}");plannedTasks=JSON.parse(localStorage.getItem("maxfit-planned")||"[]")}catch(e){store={};plannedTasks=[]}}
+function save(){localStorage.setItem("maxfit-days",JSON.stringify(store));localStorage.setItem("maxfit-planned",JSON.stringify(plannedTasks))}
 function data(){return store[key(selected)]||(store[key(selected)]={habits:{},tasks:defaults.map(x=>({...x}))})}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){
  const d=data(),done=habits.filter(x=>d.habits[x[0]]).length+d.tasks.filter(x=>x.done).length,total=habits.length+d.tasks.length,p=Math.round(done/total*100);
- $("#dayDateLabel").textContent=selected.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
- $("#dayPercent").textContent=p;$("#ringPercent").textContent=p+"%";$("#dayScoreText").textContent=done+" of "+total+" actions completed";$("#dayScoreBar").style.width=p+"%";$("#scoreRing").style.background="conic-gradient(var(--teal) "+p+"%,#26363b "+p+"%)";$("#dayScoreCaption").textContent=p===100?"Ideal day completed. Great work.":p>=70?"Strong progress. Keep going.":"Every completed action builds momentum.";
+ $("#dayDateLabel").textContent=selected.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+ $("#ringPercent").textContent=p+"%";$("#dayScoreText").textContent=done+" / "+total+" completed";$("#scoreRing").style.background="conic-gradient(var(--teal) "+p+"%,#263b40 "+p+"%)";
  $("#habitCount").textContent=done+" / "+habits.length+" habits";
  $("#habitList").innerHTML=habits.map(x=>'<label class="habit-row"><input type="checkbox" data-h="'+x[0]+'" '+(d.habits[x[0]]?"checked":"")+'><span>'+x[3]+'　<strong>'+x[1]+'</strong><br><small>'+x[2]+'</small></span></label>').join("");
  document.querySelectorAll("[data-h]").forEach(el=>el.onchange=()=>{d.habits[el.dataset.h]=el.checked;save();render()});
  $("#dayTasks").innerHTML=d.tasks.map((x,i)=>'<label class="task '+(x.done?"done":"")+'"><input type="checkbox" data-t="'+i+'" '+(x.done?"checked":"")+'><span class="taskname">'+esc(x.t)+'</span><span class="pill">'+esc(x.tag)+'</span></label>').join("");
  document.querySelectorAll("[data-t]").forEach(el=>el.onchange=()=>{d.tasks[+el.dataset.t].done=el.checked;save();render()});
- $("#dayProgress").textContent=d.tasks.filter(x=>x.done).length+" / "+d.tasks.length;
- let monday=new Date(selected);monday.setDate(selected.getDate()-(selected.getDay()+6)%7);$("#monthLabel").textContent=monday.toLocaleDateString(undefined,{month:"long",year:"numeric"});
- $("#dayCalendar").innerHTML=Array.from({length:7},(_,i)=>{let x=new Date(monday);x.setDate(monday.getDate()+i);const dayData=store[key(x)];const dayTotal=habits.length+(dayData?.tasks?.length??defaults.length);const dayDone=habits.filter(h=>dayData?.habits?.[h[0]]).length+(dayData?.tasks||[]).filter(t=>t.done).length;const complete=dayTotal>0&&dayDone===dayTotal;return '<div class="day '+(key(x)===key(selected)?"selected":"")+(complete?" complete":"") +'" data-d="'+key(x)+'"><span>'+x.toLocaleDateString(undefined,{weekday:"short"})+'</span><b>'+x.getDate()+'</b>'+(complete?'<i class="day-check">✓</i>':'')+'</div>'}).join("");
+ $("#dayProgress").textContent=d.tasks.filter(x=>x.done).length+" / "+d.tasks.length;renderPlanner();
+ let monday=new Date(selected);monday.setDate(selected.getDate()-(selected.getDay()+6)%7);$("#monthLabel").textContent=monday.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ $("#dayCalendar").innerHTML=Array.from({length:7},(_,i)=>{let x=new Date(monday);x.setDate(monday.getDate()+i);const dayData=store[key(x)];const dayTotal=habits.length+(dayData?.tasks?.length??defaults.length);const dayDone=habits.filter(h=>dayData?.habits?.[h[0]]).length+(dayData?.tasks||[]).filter(t=>t.done).length;const complete=dayTotal>0&&dayDone===dayTotal;return '<div class="day '+(key(x)===key(selected)?"selected":"")+(complete?" complete":"") +'" data-d="'+key(x)+'"><span>'+x.toLocaleDateString("en-US",{weekday:"short"})+'</span><b>'+x.getDate()+'</b>'+(complete?'<i class="day-check">✓</i>':'')+'</div>'}).join("");
  document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>{let [y,m,dd]=el.dataset.d.split("-").map(Number);selected=new Date(y,m-1,dd);render()});
  $("#taskMetric").textContent=done+"/"+total;$("#weekMetric").textContent=p+"%";$("#dashTasks").innerHTML=d.tasks.slice(0,4).map(x=>'<div class="task"><span>'+esc(x.t)+'</span></div>').join("");
 }
-$("#addTask").onclick=()=>{let v=$("#newTask").value.trim();if(!v)return;data().tasks.push({t:v,tag:"Task",done:false});$("#newTask").value="";save();render()};
+function renderPlanner(){const host=$("#plannedTasks");if(!host)return;$("#plannedCount").textContent=plannedTasks.length+" planned";host.innerHTML=plannedTasks.length?plannedTasks.map((x,i)=>'<div class="planned-row"><span class="planned-name">'+esc(x.t)+'</span><button class="btn primary" data-schedule="'+i+'">Add to My Day</button></div>').join(""):'<div class="planned-empty">No planned tasks yet. Add one above when you think of it.</div>';document.querySelectorAll("[data-schedule]").forEach(b=>b.onclick=()=>{const item=plannedTasks.splice(+b.dataset.schedule,1)[0];data().tasks.push({t:item.t,tag:"Planned",done:false});save();render()})}
+$("#addTask").onclick=()=>{let v=$("#newTask").value.trim();if(!v)return;plannedTasks.push({t:v});$("#newTask").value="";save();renderPlanner()};
 $("#newTask").addEventListener("keydown",e=>{if(e.key==="Enter")$("#addTask").click()});
 $("#prevWeek").onclick=()=>{selected.setDate(selected.getDate()-7);render()};$("#nextWeek").onclick=()=>{selected.setDate(selected.getDate()+7);render()};
 function show(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===id));window.scrollTo(0,0)}
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
 function toast(s){$("#toast").textContent=s;$("#toast").style.display="block";setTimeout(()=>$("#toast").style.display="none",2600)}function connect(){toast("Trello OAuth is not configured in this preview.")}$("#trelloBtn").onclick=connect;$("#trelloBtn2").onclick=connect;
 function saveNote(){let v=$("#journalText").value.trim();if(!v)return;let p=document.createElement("p");p.className="card";p.textContent=v;$("#notes").prepend(p);$("#journalText").value=""}
-let now=new Date();$("#date").textContent=now.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});$("#greeting").textContent=now.getHours()<12?"Good morning.":now.getHours()<18?"Good afternoon.":"Good evening.";let cal="";for(let i=1;i<=31;i++){let x=new Date(now.getFullYear(),now.getMonth(),i);cal+='<div class="day">'+x.toLocaleDateString("en",{weekday:"short"})+'<b>'+i+'</b></div>'}$("#calendar").innerHTML=cal;load();render();
+let now=new Date();$("#date").textContent=now.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});$("#greeting").textContent=now.getHours()<12?"Good morning.":now.getHours()<18?"Good afternoon.":"Good evening.";let cal="";for(let i=1;i<=31;i++){let x=new Date(now.getFullYear(),now.getMonth(),i);cal+='<div class="day">'+x.toLocaleDateString("en",{weekday:"short"})+'<b>'+i+'</b></div>'}$("#calendar").innerHTML=cal;load();render();
 
 /* Coarse-pointer devices should open the focused mobile Today screen */
 const mobileDevice=window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
