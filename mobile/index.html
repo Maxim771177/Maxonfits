@@ -253,6 +253,55 @@ body{font-size:16px;letter-spacing:.005em}
  .gauge-copy strong{font-size:11px}
  .gauge-copy{min-width:75px}
 }
+
+/* Mobile visual scale: bold, spacious, touch-first */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--bg:#050607;--panel:#0d1012;--panel2:#14191c;--line:#242c30;--text:#f5f8f8;--muted:#9aa6a9;--teal:#43dfd0}
+body{background:#050607!important;font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif!important;font-size:16px}
+@media(max-width:900px), (pointer:coarse){
+ .main{padding:22px 18px calc(104px + env(safe-area-inset-bottom))!important}
+ #day .day-head{margin:2px 2px 22px!important;align-items:center}
+ #day .day-head .title{font-size:34px!important;line-height:1.1;font-weight:800;letter-spacing:-1.3px}
+ #dayDateLabel{font-size:15px!important;margin-top:5px}
+ #day .day-gauge{gap:10px}
+ #day .score-ring{width:70px;height:70px;flex-basis:70px}
+ #day .gauge-copy strong{font-size:13px}
+ #day .gauge-copy span{font-size:10px}
+ #day .day-calendar{padding:17px 14px!important;margin-bottom:18px!important;border-radius:22px!important;background:#0b0e10!important;border-color:#20292d!important}
+ #day .calendar-nav{margin-bottom:17px!important}
+ #day .calendar-nav b{font-size:16px;font-weight:750}
+ #day .week-calendar{gap:7px!important}
+ #day .week-calendar .day{min-height:0!important;aspect-ratio:1/1;border-radius:50%!important;padding:0!important;max-width:44px;width:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;font-size:10px!important;background:#121719!important;border:1px solid #2a3539!important;color:#aebbbb!important;position:relative}
+ #day .week-calendar .day b{font-size:15px!important;font-weight:750;margin:0!important}
+ #day .week-calendar .day.selected{background:rgba(67,223,208,.15)!important;border:2px solid var(--teal)!important;color:#bffff8!important;box-shadow:0 0 18px rgba(67,223,208,.12)}
+ #day .week-calendar .day.complete:not(.selected){border:2px solid rgba(67,223,208,.55)!important}
+ #day .day-check{width:15px;height:15px;line-height:15px;font-size:10px;right:-2px;top:-2px}
+ #day .day-columns{gap:16px!important}
+ #day .day-columns>.card,#day .task-planner{padding:19px!important;border-radius:22px!important;background:#0d1113!important;border-color:#242e32!important}
+ #day .day-columns h2,#day .task-planner h2{font-size:19px!important;font-weight:800!important;letter-spacing:-.35px}
+ #day .sectionhead{margin-bottom:8px}
+ #day .sectionhead .pill{font-size:11px;padding:6px 10px}
+ #day .day-columns p,#day .task-planner p{font-size:13px!important;line-height:1.5;margin:5px 0 12px}
+ #day .habit-row{display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;min-height:67px!important;padding:12px 0!important;border-bottom:1px solid rgba(150,180,180,.13)!important}
+ #day .habit-row input,#day .task input{width:23px!important;height:23px!important;flex:0 0 23px!important;border-radius:50%!important;border:1.7px solid #66777a!important;background:#111719!important;margin:0!important}
+ #day .habit-row input:checked,#day .task input:checked{background:var(--teal)!important;border-color:var(--teal)!important}
+ #day .habit-row input:checked:after,#day .task input:checked:after{font-size:15px!important;line-height:21px!important;color:#062321!important}
+ #day .habit-icon{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:grid;place-items:center;background:#171d22;border:1px solid #29343a;color:#a9a1ff;font-size:21px}
+ #day .habit-copy{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+ #day .habit-copy strong{font-size:16px!important;line-height:1.25;font-weight:750!important;color:#f5f8f8}
+ #day .habit-copy small{font-size:12px!important;line-height:1.35;color:#9aa6a9!important}
+ #day .task{display:flex!important;flex-direction:row-reverse!important;align-items:center!important;gap:13px!important;min-height:62px;padding:12px 0!important}
+ #day .task .taskname{font-size:15px!important;line-height:1.35}
+ #day .task .pill{font-size:10px}
+ #day .inputrow{gap:9px!important;margin-top:15px}
+ #day .inputrow input{font-size:15px!important;min-height:49px!important;padding:12px 14px!important;border-radius:13px!important}
+ #day .inputrow .btn{font-size:14px!important;padding:10px 15px!important}
+ #day .planned-row{padding:14px 0!important;gap:10px}
+ #day .planned-name{font-size:15px!important}
+ #day .planned-row .btn{font-size:12px!important;padding:9px 11px!important}
+ .nav button{font-size:11px!important;padding:9px 3px!important}
+ .nav b{font-size:20px!important}
+}
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
@@ -305,7 +354,7 @@ function render(){
  $("#dayDateLabel").textContent=selected.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
  $("#ringPercent").textContent=p+"%";$("#dayScoreText").textContent=done+" / "+total+" completed";$("#scoreRing").style.background="conic-gradient(var(--teal) "+p+"%,#263b40 "+p+"%)";
  $("#habitCount").textContent=done+" / "+habits.length+" habits";
- $("#habitList").innerHTML=habits.map(x=>'<label class="habit-row"><input type="checkbox" data-h="'+x[0]+'" '+(d.habits[x[0]]?"checked":"")+'><span>'+x[3]+'　<strong>'+x[1]+'</strong><br><small>'+x[2]+'</small></span></label>').join("");
+ $("#habitList").innerHTML=habits.map(x=>'<label class="habit-row"><input type="checkbox" data-h="'+x[0]+'" '+(d.habits[x[0]]?"checked":"")+'><span class="habit-icon">'+x[3]+'</span><span class="habit-copy"><strong>'+x[1]+'</strong><small>'+x[2]+'</small></span></label>').join("");
  document.querySelectorAll("[data-h]").forEach(el=>el.onchange=()=>{d.habits[el.dataset.h]=el.checked;save();render()});
  $("#dayTasks").innerHTML=d.tasks.map((x,i)=>'<label class="task '+(x.done?"done":"")+'"><input type="checkbox" data-t="'+i+'" '+(x.done?"checked":"")+'><span class="taskname">'+esc(x.t)+'</span><span class="pill">'+esc(x.tag)+'</span></label>').join("");
  document.querySelectorAll("[data-t]").forEach(el=>el.onchange=()=>{d.tasks[+el.dataset.t].done=el.checked;save();render()});
