@@ -82,6 +82,62 @@
  #day .task{padding:12px 0}
  #day .inputrow input{min-width:0}
 }
+
+/* MAX AND FIT — refined turquoise product UI */
+:root{--bg:#0a1114;--panel:#111c20;--panel2:#17272b;--line:#263b40;--text:#edf8f7;--muted:#91aaa9;--teal:#35d6c8;--gold:#e0b875}
+body{background:radial-gradient(ellipse at 70% -20%,rgba(32,181,169,.12),transparent 42%),var(--bg)}
+.side{background:rgba(12,22,25,.96);border-color:#20363a}
+.brand{letter-spacing:2px}.brand span{color:var(--teal)}
+.nav button{border:1px solid transparent;transition:background .18s,border-color .18s}
+.nav button.active{background:rgba(53,214,200,.11);border-color:rgba(53,214,200,.2);color:#efffff}
+.nav b{color:var(--teal)}
+.card{background:linear-gradient(145deg,rgba(20,36,40,.98),rgba(15,27,31,.98));border-color:#263c40;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.btn{border-radius:12px;background:#18292d;border-color:#2b4448}
+.btn.primary{background:var(--teal);color:#062321;border-color:var(--teal);box-shadow:0 5px 18px rgba(53,214,200,.16)}
+.title{letter-spacing:-1.2px}
+.day-head{margin-bottom:16px}
+.day-score{position:relative;display:block;padding:22px 24px;margin:0 0 14px;border:1px solid rgba(53,214,200,.22);background:linear-gradient(115deg,rgba(21,67,66,.72),rgba(17,29,33,.98) 62%);overflow:hidden}
+.day-score:after{content:"";position:absolute;width:210px;height:210px;right:-80px;top:-130px;border-radius:50%;background:rgba(53,214,200,.08);pointer-events:none}
+.day-score .eyebrow{font-size:10px;letter-spacing:2px}
+.score-number{font-size:48px;color:#f4ffff;margin:3px 0 0}
+.score-number small{font-size:23px;color:#9fc7c2}
+.day-score #dayScoreText{font-size:13px;margin:2px 0 10px}
+.day-score .progress{height:10px;background:#263b3d;margin:0 0 8px;max-width:100%;border-radius:20px}
+.day-score .progress i{background:linear-gradient(90deg,#1eb6ad,#54ead8);box-shadow:0 0 16px rgba(53,214,200,.35)}
+.day-score #dayScoreCaption{font-size:11px}
+.score-ring{display:none}
+.day-calendar{padding:16px 18px;margin-bottom:14px}
+.calendar-nav{margin-bottom:12px}
+.week-calendar{gap:8px}
+.week-calendar .day{position:relative;min-height:66px;border-radius:13px;background:#17272b;border:1px solid #20373b;color:#9ab2b0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 3px}
+.week-calendar .day b{font-size:17px;color:#f1fbfa}
+.week-calendar .day.selected{background:rgba(53,214,200,.13);border-color:var(--teal);color:#7de9dc}
+.week-calendar .day.selected b{color:#fff}
+.day-check{font-style:normal;color:#061f1e;background:var(--teal);width:16px;height:16px;line-height:16px;border-radius:50%;font-size:11px;font-weight:900;position:absolute;right:5px;top:5px}
+.week-calendar .day.complete:not(.selected){border-color:rgba(53,214,200,.38)}
+.day-columns{gap:16px}
+.day-columns>.card{padding:20px}
+.day-columns h2{font-size:17px;letter-spacing:-.2px}
+.habit-row,.task{border-color:rgba(123,165,164,.13)}
+.habit-row input,.task input{accent-color:var(--teal)}
+.habit-row input{appearance:none;border:1.5px solid #52716f;border-radius:6px;background:#102024;cursor:pointer;position:relative}
+.habit-row input:checked{background:var(--teal);border-color:var(--teal)}
+.habit-row input:checked:after{content:"✓";position:absolute;inset:-1px 0 0;color:#062321;font-size:14px;font-weight:900;text-align:center;line-height:18px}
+.habit-row>span{line-height:1.35}
+.habit-row>span strong{font-weight:650}
+.task input{accent-color:var(--teal)}
+.pill{border-color:#345154;color:#9fc4c0;background:rgba(28,65,65,.25)}
+@media(max-width:850px){
+ .main{padding:20px 18px 35px}
+ .day-score{padding:18px;margin-bottom:12px}
+ .score-number{font-size:44px}
+ .day-calendar{padding:12px;margin-bottom:12px}
+ .week-calendar{gap:5px}
+ .week-calendar .day{min-height:62px;border-radius:12px;font-size:10px}
+ .week-calendar .day b{font-size:16px}
+ .day-columns{gap:12px}
+ .day-columns>.card{padding:16px}
+}
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
@@ -110,8 +166,8 @@
 </section>
 <section class="view" id="day">
 <div class="eyebrow">DAILY EXECUTION</div><div class="day-head"><div><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><span class="pill">IDEAL DAY</span></div>
-<div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
-<div class="card day-score"><div style="flex:1"><div class="eyebrow">TODAY'S EXECUTION</div><div class="score-number"><span id="dayPercent">0</span><small>%</small></div><div class="muted" id="dayScoreText">0 of 11 actions completed</div><div class="progress"><i id="dayScoreBar" style="width:0%"></i></div><div class="muted" id="dayScoreCaption">Every action builds momentum.</div></div><div class="score-ring" id="scoreRing"><b id="ringPercent">0%</b></div></div>
+<div class="card day-score"><div style="flex:1"><div class="eyebrow">TODAY'S EXECUTION</div><div class="score-number"><span id="dayPercent">0</span><small>%</small></div><div class="muted" id="dayScoreText">0 of 11 actions completed</div><div class="progress"><i id="dayScoreBar" style="width:0%"></i></div><div class="muted" id="dayScoreCaption">Every action builds momentum.</div></div><div class="score-ring" id="scoreRing"><b id="ringPercent">0%</b></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
+
 <div class="day-columns"><div class="card"><div class="sectionhead"><h2>Ideal Day Template</h2><span class="pill" id="habitCount">0 / 9</span></div><p class="muted">Your daily foundations. Tick them off as you complete them.</p><div id="habitList"></div></div>
 <div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow"><input id="newTask" placeholder="Add a task for today…"><button class="btn primary" id="addTask">Add</button></div></div></div></section>
 <section class="view" id="goals"><div class="eyebrow">FROM VISION TO EXECUTION</div><h1 class="title">Goals & milestones</h1><p class="muted">A nested path from 5-year vision to the next action. Demo hierarchy for now.</p><div class="list"><div class="card"><b>5-year vision</b><p class="muted">Define the life and outcomes you want to build.</p><div class="progress"><i style="width:18%"></i></div><small class="muted">Long-term direction · 18% illustrative</small></div><div class="card" style="margin-left:18px"><b>3-year milestones</b><p class="muted">Major capabilities, financial position and projects.</p></div><div class="card" style="margin-left:36px"><b>2027 annual outcomes</b><p class="muted">Measurable results for the year.</p></div><div class="card" style="margin-left:54px"><b>Quarter → Month → Week → Day</b><p class="muted">Break outcomes into deliverables, weekly commitments and daily tasks.</p></div></div></section>
@@ -141,7 +197,7 @@ function render(){
  document.querySelectorAll("[data-t]").forEach(el=>el.onchange=()=>{d.tasks[+el.dataset.t].done=el.checked;save();render()});
  $("#dayProgress").textContent=d.tasks.filter(x=>x.done).length+" / "+d.tasks.length;
  let monday=new Date(selected);monday.setDate(selected.getDate()-(selected.getDay()+6)%7);$("#monthLabel").textContent=monday.toLocaleDateString(undefined,{month:"long",year:"numeric"});
- $("#dayCalendar").innerHTML=Array.from({length:7},(_,i)=>{let x=new Date(monday);x.setDate(monday.getDate()+i);return '<div class="day '+(key(x)===key(selected)?"selected":"")+'" data-d="'+key(x)+'">'+x.toLocaleDateString(undefined,{weekday:"short"})+'<b>'+x.getDate()+'</b></div>'}).join("");
+ $("#dayCalendar").innerHTML=Array.from({length:7},(_,i)=>{let x=new Date(monday);x.setDate(monday.getDate()+i);const dayData=store[key(x)];const dayTotal=habits.length+(dayData?.tasks?.length??defaults.length);const dayDone=habits.filter(h=>dayData?.habits?.[h[0]]).length+(dayData?.tasks||[]).filter(t=>t.done).length;const complete=dayTotal>0&&dayDone===dayTotal;return '<div class="day '+(key(x)===key(selected)?"selected":"")+(complete?" complete":"") +'" data-d="'+key(x)+'"><span>'+x.toLocaleDateString(undefined,{weekday:"short"})+'</span><b>'+x.getDate()+'</b>'+(complete?'<i class="day-check">✓</i>':'')+'</div>'}).join("");
  document.querySelectorAll("[data-d]").forEach(el=>el.onclick=()=>{let [y,m,dd]=el.dataset.d.split("-").map(Number);selected=new Date(y,m-1,dd);render()});
  $("#taskMetric").textContent=done+"/"+total;$("#weekMetric").textContent=p+"%";$("#dashTasks").innerHTML=d.tasks.slice(0,4).map(x=>'<div class="task"><span>'+esc(x.t)+'</span></div>').join("");
 }
