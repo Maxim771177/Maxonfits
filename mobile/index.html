@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c1114"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5faf9"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MAX AND FIT — Mobile</title>
 <style>
 :root{--bg:#0c1114;--panel:#141d21;--panel2:#19252a;--line:#26363b;--text:#eef5f4;--muted:#91a3a5;--teal:#17c3bd;--gold:#d6ad68;--red:#e58c7d}
@@ -311,7 +311,57 @@ body{background:#050607!important;font-family:'Manrope',-apple-system,BlinkMacSy
  .refresh-app{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid #2b4145;background:#111b1f;color:#8ce9df;font-size:21px;line-height:1;display:grid;place-items:center}
  .refresh-app:active{background:#1b3939}
 }
-.task-create #newTask{min-width:0;flex:1}.task-create #newTaskEstimate{max-width:68px;flex:0 0 68px;text-align:center}.task.timer-task{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important}.task-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.task-time{font-variant-numeric:tabular-nums;font-size:12px;color:#9db9b6}.task-estimate,.planned-estimate{font-size:11px;color:var(--muted)}.timer-btn{border:1px solid #315b58;background:#122725;color:#7ce9dc;border-radius:11px;padding:9px 10px;min-width:64px;font-size:12px;font-weight:750}.timer-btn.running{background:var(--teal);color:#062321;border-color:var(--teal)}.task.timer-task input{order:3;margin-left:0!important}.task.timer-task .timer-btn{order:2}.task.timer-task .task-main{order:1}.task.timer-task .pill{display:none}.planned-row{flex-wrap:wrap}@media(max-width:900px),(pointer:coarse){#day .task.timer-task{min-height:70px!important;gap:9px!important}#day .timer-btn{min-width:62px;padding:9px;font-size:12px}#day .task-time{font-size:12px}}.habit-row{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:12px!important}.habit-copy{flex:1!important;min-width:0;display:flex;flex-direction:column;gap:4px}.habit-copy strong{font-size:15px!important}.habit-copy small{font-size:12px!important}.habit-timer{width:56px;height:56px;flex:0 0 56px;border-radius:50%;border:1.5px solid rgba(53,214,200,.42);background:radial-gradient(circle at 35% 30%,#1d4140,#102426 72%);color:#8bece0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 12px rgba(53,214,200,.08);padding:0}.habit-timer .timer-symbol{font-size:15px;line-height:16px;font-weight:800}.habit-timer .timer-value{font-size:10px;line-height:12px;font-variant-numeric:tabular-nums;font-weight:750}.habit-timer.running{background:radial-gradient(circle at 35% 30%,#49e4d4,#13877e 75%);color:#042321;border-color:#6cf4e7;box-shadow:0 0 18px rgba(53,214,200,.2)}.habit-row input{margin-left:0!important;order:3}.habit-row .habit-timer{order:1}.habit-row .habit-copy{order:2}@media(max-width:900px),(pointer:coarse){.habit-timer{width:58px;height:58px;flex-basis:58px}.habit-copy strong{font-size:16px!important}.habit-copy small{font-size:12px!important}}.task-origin{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#80b9b3;letter-spacing:.02em}.task-origin.trello{color:#7faeea}.task-create-note{font-size:11px;color:var(--muted);margin-top:6px}.task-create{flex-wrap:wrap}.task-create #newTask{flex:1 1 100%;min-width:0}.task-create #newTaskEstimate{max-width:76px;flex:0 0 76px}.refresh-app{position:relative;z-index:30;pointer-events:auto;touch-action:manipulation;cursor:pointer}.refresh-app:disabled{opacity:.65}</style></head>
+.task-create #newTask{min-width:0;flex:1}.task-create #newTaskEstimate{max-width:68px;flex:0 0 68px;text-align:center}.task.timer-task{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important}.task-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.task-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.task-time{font-variant-numeric:tabular-nums;font-size:12px;color:#9db9b6}.task-estimate,.planned-estimate{font-size:11px;color:var(--muted)}.timer-btn{border:1px solid #315b58;background:#122725;color:#7ce9dc;border-radius:11px;padding:9px 10px;min-width:64px;font-size:12px;font-weight:750}.timer-btn.running{background:var(--teal);color:#062321;border-color:var(--teal)}.task.timer-task input{order:3;margin-left:0!important}.task.timer-task .timer-btn{order:2}.task.timer-task .task-main{order:1}.task.timer-task .pill{display:none}.planned-row{flex-wrap:wrap}@media(max-width:900px),(pointer:coarse){#day .task.timer-task{min-height:70px!important;gap:9px!important}#day .timer-btn{min-width:62px;padding:9px;font-size:12px}#day .task-time{font-size:12px}}.habit-row{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:12px!important}.habit-copy{flex:1!important;min-width:0;display:flex;flex-direction:column;gap:4px}.habit-copy strong{font-size:15px!important}.habit-copy small{font-size:12px!important}.habit-timer{width:56px;height:56px;flex:0 0 56px;border-radius:50%;border:1.5px solid rgba(53,214,200,.42);background:radial-gradient(circle at 35% 30%,#1d4140,#102426 72%);color:#8bece0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 12px rgba(53,214,200,.08);padding:0}.habit-timer .timer-symbol{font-size:15px;line-height:16px;font-weight:800}.habit-timer .timer-value{font-size:10px;line-height:12px;font-variant-numeric:tabular-nums;font-weight:750}.habit-timer.running{background:radial-gradient(circle at 35% 30%,#49e4d4,#13877e 75%);color:#042321;border-color:#6cf4e7;box-shadow:0 0 18px rgba(53,214,200,.2)}.habit-row input{margin-left:0!important;order:3}.habit-row .habit-timer{order:1}.habit-row .habit-copy{order:2}@media(max-width:900px),(pointer:coarse){.habit-timer{width:58px;height:58px;flex-basis:58px}.habit-copy strong{font-size:16px!important}.habit-copy small{font-size:12px!important}}.task-origin{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#80b9b3;letter-spacing:.02em}.task-origin.trello{color:#7faeea}.task-create-note{font-size:11px;color:var(--muted);margin-top:6px}.task-create{flex-wrap:wrap}.task-create #newTask{flex:1 1 100%;min-width:0}.task-create #newTaskEstimate{max-width:76px;flex:0 0 76px}.refresh-app{position:relative;z-index:30;pointer-events:auto;touch-action:manipulation;cursor:pointer}.refresh-app:disabled{opacity:.65}
+/* LIGHT THEME — soft white surfaces with turquoise structure */
+:root{color-scheme:light;--bg:#f5faf9;--panel:#ffffff;--panel2:#eef8f6;--line:#b9e5df;--text:#183331;--muted:#64817d;--teal:#19aaa2;--gold:#b78a43;--red:#c85f54}
+html,body{background:var(--bg)!important;color:var(--text)!important}
+body{background:linear-gradient(180deg,#f8fcfb 0%,#f1f8f7 100%)!important}
+.side,.side[style]{background:rgba(255,255,255,.96)!important;border-color:#b9e5df!important}
+.nav button{color:#64817d!important}
+.nav button.active,.nav button:hover{background:#e2f5f2!important;border-color:#9cddd5!important;color:#155c57!important}
+.nav b,.brand span{color:var(--teal)!important}
+.card,.day-calendar,#day .day-calendar,#day .day-columns .card{background:#fff!important;border:1px solid #b9e5df!important;box-shadow:0 5px 20px rgba(24,105,98,.055)!important;color:var(--text)!important}
+.title,.day-columns h2,.section h2,.card h2,.week-calendar .day b{color:var(--text)!important}
+.muted,.label,.tag,.sidefoot{color:var(--muted)!important}
+.btn{background:#f1faf8!important;border:1px solid #a8dcd5!important;color:#245b56!important}
+.btn.primary{background:#20b8ae!important;border-color:#20b8ae!important;color:#fff!important}
+.progress{background:#dcefeb!important}
+.progress i{background:var(--teal)!important}
+.day-score{background:linear-gradient(120deg,#e7f8f5,#fff)!important;border:1px solid #a9ded7!important;color:var(--text)!important}
+.day-score:after{background:rgba(25,170,162,.07)!important}
+.score-number,.score-number small{color:#174c48!important}
+.day-score .progress{background:#d4ebe7!important}
+.day-score .progress i{background:linear-gradient(90deg,#169e96,#42cfc2)!important;box-shadow:none!important}
+.week-calendar .day,#day .week-calendar .day{background:#f0f8f7!important;border:1px solid #d1eae6!important;color:#66827e!important}
+.week-calendar .day b{color:#244b47!important}
+.week-calendar .day.selected,#day .week-calendar .day.selected{background:#d9f3ef!important;border-color:#20b8ae!important;color:#147b74!important}
+.week-calendar .day.selected b{color:#145b56!important}
+.week-calendar .day.complete:not(.selected){border-color:#8bd3c9!important}
+.day-check{background:#20b8ae!important;color:white!important}
+.habit-row,.task{border-color:#d5ebe7!important}
+.habit-row input{background:#fff!important;border-color:#82bdb5!important}
+.habit-row input:checked{background:#20b8ae!important;border-color:#20b8ae!important}
+.habit-row input:checked:after{color:#fff!important}
+.habit-copy strong,.taskname,.task-main{color:#244541!important}
+.pill{background:#eff9f7!important;border-color:#b9e5df!important;color:#47736e!important}
+.inputrow input,.field,.task-create input{background:#fff!important;border:1px solid #b9dcd6!important;color:#183331!important}
+.inputrow input::placeholder,.field::placeholder{color:#8aa7a2!important}
+.empty,.planned-empty{background:#fbfefd!important;border-color:#a8dcd5!important;color:var(--muted)!important}
+.toast{background:#e5f7f4!important;border-color:#20b8ae!important;color:#174c48!important}
+.goalicon{background:#e0f5f1!important;color:#169e96!important}
+.task-origin{color:#367d76!important}.task-origin.trello{color:#4776b8!important}
+.timer-btn,.habit-timer{background:#eff9f7!important;border-color:#a9dcd5!important;color:#21645e!important}
+.timer-btn.running,.habit-timer.running{background:#20b8ae!important;border-color:#20b8ae!important;color:#fff!important;box-shadow:0 3px 12px rgba(32,184,174,.18)!important}
+.side{box-shadow:0 -4px 18px rgba(30,100,94,.06)!important}
+@media(max-width:900px),(pointer:coarse){
+ .side{background:rgba(255,255,255,.97)!important;border-top:1px solid #b9e5df!important}
+ #day .day-calendar{background:#fff!important;border-color:#b9e5df!important}
+ #day .week-calendar .day{background:#f0f8f7!important}
+ #day .week-calendar .day.selected{background:#d9f3ef!important}
+ #day .day-score{background:linear-gradient(145deg,#e5f7f4,#fff)!important;border-color:#a9ded7!important}
+ #day .day-columns .card{background:#fff!important;border-color:#b9e5df!important}
+}
+</style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
 <nav class="nav">
@@ -366,7 +416,7 @@ function render(){
  const d=data();d.tasks.forEach((t,i)=>{if(!t.id)t.id="task-"+key(selected)+"-"+i;if(!Number.isFinite(t.elapsedSec))t.elapsedSec=0});
  const done=habits.filter(x=>d.habits[x[0]]).length+d.tasks.filter(x=>x.done).length,total=habits.length+d.tasks.length,p=Math.round(done/total*100);
  $("#dayDateLabel").textContent=selected.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
- $("#ringPercent").textContent=p+"%";$("#dayScoreText").textContent=done+" / "+total+" completed";$("#scoreRing").style.background="conic-gradient(var(--teal) "+p+"%,#263b40 "+p+"%)";
+ $("#ringPercent").textContent=p+"%";$("#dayScoreText").textContent=done+" / "+total+" completed";$("#scoreRing").style.background="conic-gradient(var(--teal) "+p+"%,var(--line) "+p+"%)";
  $("#habitCount").textContent=done+" / "+habits.length+" habits";
  $("#habitList").innerHTML=habits.map(x=>{const t=d.habitTimers?.[x[0]]||{elapsedSec:0};return '<div class="habit-row"><button class="habit-timer '+(t.startedAt?"running":"")+'" data-habit-timer="'+x[0]+'" aria-label="Start or stop timer for '+x[1]+'"><span class="timer-symbol">'+(t.startedAt?"Ⅱ":"▶")+'</span><span class="timer-value" data-habit-timer-display="'+x[0]+'">'+formatTime(taskElapsed(t))+'</span></button><span class="habit-copy"><strong>'+x[1]+'</strong><small>'+x[2]+'</small></span><input type="checkbox" data-h="'+x[0]+'" '+(d.habits[x[0]]?"checked":"")+' aria-label="Complete '+x[1]+'"></div>'}).join("");
  document.querySelectorAll("[data-h]").forEach(el=>el.onchange=()=>{d.habits[el.dataset.h]=el.checked;save();render()});
