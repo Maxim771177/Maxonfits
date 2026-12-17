@@ -381,6 +381,37 @@ body{background:linear-gradient(180deg,#f8fcfb 0%,#f1f8f7 100%)!important}
 .task-planner .planned-empty{color:#64817d!important;background:#f5fbfa!important;border:1px dashed #a9dcd5!important;border-radius:10px;padding:14px!important}
 .task-planner .btn{background:#e7f7f4!important;border:1px solid #9edbd3!important;color:#176c65!important}
 @media(max-width:390px){.speedometer{width:98px;height:64px;flex-basis:98px}.speedometer>b{font-size:15px}}
+
+/* Refined light speedometer: elevated percentage, sculpted needle, airy header */
+.day-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+.day-heading{flex:1 1 auto!important;min-width:0!important}
+.day-heading .title{white-space:nowrap!important;font-size:clamp(28px,7vw,34px)!important;letter-spacing:-1.3px!important}
+.day-head-actions{display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important}
+.day-gauge{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;min-width:122px!important;width:122px!important;padding:7px 7px 8px!important;border-radius:20px!important;position:relative!important;background:radial-gradient(ellipse at 50% 18%,rgba(55,190,166,.15),rgba(255,255,255,.92) 70%)!important;border:1px solid rgba(105,190,177,.32)!important;box-shadow:0 7px 22px rgba(37,130,116,.09),inset 0 1px 0 #fff!important}
+.speedometer{position:relative!important;width:112px!important;height:78px!important;flex:0 0 78px!important;display:block!important;overflow:visible!important}
+.speedometer svg{position:absolute!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:70px!important;overflow:visible!important}
+.speed-glow{position:absolute;left:17px;right:17px;top:16px;height:45px;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 100%,rgba(46,183,151,.16),rgba(46,183,151,0) 72%);filter:blur(5px)}
+.speed-track{fill:none!important;stroke:#e4efec!important;stroke-width:9!important;stroke-linecap:round!important}
+.speed-arc{fill:none!important;stroke:url(#speedGradient)!important;stroke-width:9!important;stroke-linecap:round!important;filter:drop-shadow(0 2px 3px rgba(50,150,125,.18))}
+.speedometer>b{position:absolute!important;top:0!important;left:0!important;right:0!important;text-align:center!important;z-index:4!important;font:800 23px/1 'Manrope',sans-serif!important;letter-spacing:-.8px!important;color:#245b53!important;text-shadow:0 1px 0 #fff,0 2px 8px rgba(35,120,105,.12)!important}
+.needle-shadow{stroke:rgba(31,75,68,.16);stroke-width:5.5;stroke-linecap:round;transform:translate(0,1px)}
+.needle-line{stroke:url(#needleGradient);stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 1px 2px rgba(26,100,88,.25))}
+.needle-tip{fill:#168f83;stroke:#fff;stroke-width:1}
+.needle-hub{fill:#fff;stroke:#168f83;stroke-width:2.5}
+.needle-center{fill:#168f83}
+.gauge-copy{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1px!important;min-width:0!important;margin-top:-1px!important}
+.gauge-copy strong{font:800 12px/1.2 'Manrope',sans-serif!important;color:#28554f!important;white-space:nowrap!important}
+.gauge-copy span{font:600 9px/1.2 'Manrope',sans-serif!important;color:#79938e!important;letter-spacing:.07em!important;text-transform:uppercase!important}
+.refresh-app{flex:0 0 32px!important;width:32px!important;height:32px!important}
+@media(max-width:390px){
+ .day-head{gap:5px!important}
+ .day-heading .title{font-size:26px!important;letter-spacing:-1px!important}
+ .day-gauge{width:112px!important;min-width:112px!important;padding:6px 5px 7px!important}
+ .speedometer{width:102px!important;height:74px!important;flex-basis:74px!important}
+ .speedometer>b{font-size:21px!important}
+ .gauge-copy strong{font-size:11px!important}
+ .refresh-app{width:29px!important;height:29px!important;flex-basis:29px!important}
+}
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
@@ -408,7 +439,7 @@ body{background:linear-gradient(180deg,#f8fcfb 0%,#f1f8f7 100%)!important}
 <div class="section card"><div class="sectionhead"><h2>December checkpoints</h2><span class="pill">Sample structure · Replace with Trello data</span></div><div class="calendar" id="calendar"></div></div>
 </section>
 <section class="view" id="day">
-<div class="day-head"><div class="day-heading"><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><div class="day-head-actions"><button class="refresh-app" id="refreshApp" aria-label="Refresh app" title="Refresh">↻</button><div class="day-gauge"><div class="speedometer" id="scoreRing" role="img" aria-label="Daily completion"><svg viewBox="0 0 120 72" aria-hidden="true"><defs><linearGradient id="speedGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e05252"/><stop offset="48%" stop-color="#efc34a"/><stop offset="100%" stop-color="#20b86b"/></linearGradient></defs><path class="speed-track" d="M10 62 A50 50 0 0 1 110 62"/><path class="speed-arc" d="M10 62 A50 50 0 0 1 110 62"/><g id="speedNeedle" transform="rotate(-90 60 62)"><path d="M60 62 L60 18" class="needle-line"/><circle cx="60" cy="62" r="4.5" class="needle-hub"/></g></svg><b id="ringPercent">0%</b></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong><span>daily actions</span></div></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
+<div class="day-head"><div class="day-heading"><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><div class="day-head-actions"><button class="refresh-app" id="refreshApp" aria-label="Refresh app" title="Refresh">↻</button><div class="day-gauge"><div class="speedometer" id="scoreRing" role="img" aria-label="Daily completion"><div class="speed-glow"></div><b id="ringPercent">0%</b><svg viewBox="0 0 140 88" aria-hidden="true"><defs><linearGradient id="speedGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e65b61"/><stop offset="48%" stop-color="#f0c45c"/><stop offset="100%" stop-color="#20b978"/></linearGradient><linearGradient id="needleGradient" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#285b56"/><stop offset="100%" stop-color="#20aaa0"/></linearGradient></defs><path class="speed-track" d="M12 76 A58 58 0 0 1 128 76"/><path class="speed-arc" d="M12 76 A58 58 0 0 1 128 76"/><g id="speedNeedle" transform="rotate(-90 70 76)"><path class="needle-shadow" d="M70 76 L70 22"/><path class="needle-line" d="M70 76 L70 22"/><path class="needle-tip" d="M70 14 L65.5 27 L74.5 27 Z"/><circle cx="70" cy="76" r="6" class="needle-hub"/><circle cx="70" cy="76" r="2" class="needle-center"/></g></svg></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong><span>daily actions completed</span></div></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
 
 <div class="day-columns"><div class="card"><div class="sectionhead"><h2>Ideal Day Template</h2><span class="pill" id="habitCount">0 / 9</span></div><p class="muted">Your daily foundations. Tick them off as you complete them.</p><div id="habitList"></div></div>
 <div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow task-create"><input id="newTask" placeholder="Add a task to today…"><input id="newTaskEstimate" type="number" min="1" max="1440" inputmode="numeric" placeholder="Min" aria-label="Estimated minutes"><button class="btn primary" id="addTask">Add to My Day</button></div><div class="task-create-note">Tasks you add here are saved to this day. Trello sync will be enabled when the integration is connected.</div></div></div><div class="card task-planner"><div class="sectionhead"><h2>Task Planner</h2><span class="pill" id="plannedCount">0 planned</span></div><p class="muted">Keep tasks here until you decide to schedule them for a day.</p><div id="plannedTasks"></div></div></section>
