@@ -467,24 +467,23 @@ body{background:linear-gradient(180deg,#f8fcfb 0%,#f1f8f7 100%)!important}
  #day .gauge-copy strong{font-size:7px!important}
 }
 
-/* Wide, low-profile rectangular gauge */
-#day .day-gauge{
- width:148px!important;min-width:148px!important;max-width:148px!important;
- padding:5px 7px 6px!important;border-radius:14px!important;
-}
-#day .speedometer-svg{
- width:100%!important;height:39px!important;display:block!important;
-}
-#day .speed-percent{margin-top:0!important;line-height:1!important}
-#day .speed-percent strong{font-size:27px!important}
-#day .speed-percent span{font-size:15px!important}
-#day .speed-caption{font-size:6px!important;margin-top:1px!important}
-#day .gauge-copy{margin-top:2px!important}
-#day .gauge-copy strong{font-size:8px!important}
-@media(max-width:390px){
- #day .day-gauge{width:138px!important;min-width:138px!important;max-width:138px!important}
- #day .speedometer-svg{height:36px!important}
- #day .speed-percent strong{font-size:25px!important}
+/* Full-width speedometer with completion percentage underneath */
+@media(max-width:900px), (pointer:coarse){
+ #day .day-head{position:relative;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
+ #day .day-heading{width:100%!important;padding-right:44px!important}
+ #day .day-head-actions{display:block!important;width:100%!important;position:relative!important}
+ #day .refresh-app{position:absolute!important;right:0!important;top:-78px!important;width:34px!important;height:34px!important;z-index:10002!important}
+ #day .day-gauge{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  padding:8px 12px 10px!important;gap:0!important;border-radius:16px!important;
+ }
+ #day .speedometer-svg{display:block!important;width:100%!important;height:auto!important;max-height:190px!important;overflow:visible!important}
+ #day .speed-percent{display:flex!important;align-items:baseline!important;justify-content:center!important;margin:0!important;line-height:1!important;gap:2px!important}
+ #day .speed-percent strong{font-size:40px!important;letter-spacing:-1.5px!important}
+ #day .speed-percent span{font-size:23px!important}
+ #day .gauge-copy{margin-top:3px!important}
+ #day .gauge-copy strong{font-size:13px!important;letter-spacing:.02em!important}
 }
 </style></head>
 <body><div class="app">
@@ -513,7 +512,7 @@ body{background:linear-gradient(180deg,#f8fcfb 0%,#f1f8f7 100%)!important}
 <div class="section card"><div class="sectionhead"><h2>December checkpoints</h2><span class="pill">Sample structure · Replace with Trello data</span></div><div class="calendar" id="calendar"></div></div>
 </section>
 <section class="view" id="day">
-<div class="day-head"><div class="day-heading"><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><div class="day-head-actions"><button class="refresh-app" id="refreshApp" type="button" aria-label="Refresh app" title="Reload latest app version">↻</button><div class="day-gauge" id="scoreRing" role="img" aria-label="Daily completion"><svg class="speedometer-svg" viewBox="0 0 240 150" aria-hidden="true"><defs><linearGradient id="speedGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ed3f24"/><stop offset="48%" stop-color="#f5c51c"/><stop offset="100%" stop-color="#4bd51c"/></linearGradient><radialGradient id="hubGradient" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#d9eee9"/><stop offset="100%" stop-color="#7fb5a9"/></radialGradient></defs><path d="M18 112 A102 102 0 0 1 222 112" class="speed-guide"/><g id="speedSegments"></g><g class="speed-ticks"><path d="M18 112H31 M69 22l5 13 M120 10v14 M171 22l-5 13 M209 112h13"/><text x="28" y="105">0</text><text x="68" y="52">20</text><text x="114" y="36">50</text><text x="163" y="52">80</text><text x="198" y="105">100</text></g><g id="speedNeedle" transform="rotate(-90 120 112)"><path d="M120 112L120 35" class="needle-shadow"/><path d="M120 112L120 35" class="needle-shaft"/><path d="M120 27L114 43L126 43Z" class="needle-tip"/><circle cx="120" cy="112" r="12" class="needle-hub"/><circle cx="120" cy="112" r="5" class="needle-center"/></g></svg><div class="speed-percent"><strong id="ringPercent">0</strong><span>%</span></div><div class="speed-caption">COMPLETED</div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong></div></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
+<div class="day-head"><div class="day-heading"><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><div class="day-head-actions"><button class="refresh-app" id="refreshApp" type="button" aria-label="Refresh app" title="Reload latest app version">↻</button><div class="day-gauge" id="scoreRing" role="img" aria-label="Daily completion"><svg class="speedometer-svg" viewBox="0 0 240 150" aria-hidden="true"><defs><linearGradient id="speedGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ed3f24"/><stop offset="48%" stop-color="#f5c51c"/><stop offset="100%" stop-color="#4bd51c"/></linearGradient><radialGradient id="hubGradient" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#d9eee9"/><stop offset="100%" stop-color="#7fb5a9"/></radialGradient></defs><path d="M18 112 A102 102 0 0 1 222 112" class="speed-guide"/><g id="speedSegments"></g><g class="speed-ticks"><path d="M18 112H31 M69 22l5 13 M120 10v14 M171 22l-5 13 M209 112h13"/><text x="28" y="105">0</text><text x="68" y="52">20</text><text x="114" y="36">50</text><text x="163" y="52">80</text><text x="198" y="105">100</text></g><g id="speedNeedle" transform="rotate(-90 120 112)"><path d="M120 112L120 35" class="needle-shadow"/><path d="M120 112L120 35" class="needle-shaft"/><path d="M120 27L114 43L126 43Z" class="needle-tip"/><circle cx="120" cy="112" r="12" class="needle-hub"/><circle cx="120" cy="112" r="5" class="needle-center"/></g></svg><div class="speed-percent"><strong id="ringPercent">0</strong><span>%</span></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong></div></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
 
 <div class="day-columns"><div class="card"><div class="sectionhead"><h2>Ideal Day Template</h2><span class="pill" id="habitCount">0 / 9</span></div><p class="muted">Your daily foundations. Tick them off as you complete them.</p><div id="habitList"></div></div>
 <div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow task-create"><input id="newTask" placeholder="Add a task to today…"><input id="newTaskEstimate" type="number" min="1" max="1440" inputmode="numeric" placeholder="Min" aria-label="Estimated minutes"><button class="btn primary" id="addTask">Add to My Day</button></div><div class="task-create-note">Tasks you add here are saved to this day. Trello sync will be enabled when the integration is connected.</div></div></div><div class="card task-planner"><div class="sectionhead"><h2>Task Planner</h2><span class="pill" id="plannedCount">0 planned</span></div><p class="muted">Keep tasks here until you decide to schedule them for a day.</p><div id="plannedTasks"></div></div></section>
@@ -542,7 +541,7 @@ function render(){
  const d=data();d.tasks.forEach((t,i)=>{if(!t.id)t.id="task-"+key(selected)+"-"+i;if(!Number.isFinite(t.elapsedSec))t.elapsedSec=0});
  const done=habits.filter(x=>d.habits[x[0]]).length+d.tasks.filter(x=>x.done).length,total=habits.length+d.tasks.length,p=Math.round(done/total*100);
  $("#dayDateLabel").textContent=selected.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
- $("#ringPercent").textContent=p;$("#dayScoreText").textContent=done+" / "+total+" completed";$("#speedNeedle").setAttribute("transform","rotate("+(-90+p*1.8)+" 120 112)");document.querySelectorAll("#speedSegments rect").forEach((el,i)=>{el.setAttribute("opacity",i<Math.round(p/100*40)?1:.16)});
+ $("#ringPercent").textContent=p;$("#dayScoreText").textContent=done+" / "+total;$("#speedNeedle").setAttribute("transform","rotate("+(-90+p*1.8)+" 120 112)");document.querySelectorAll("#speedSegments rect").forEach((el,i)=>{el.setAttribute("opacity",i<Math.round(p/100*40)?1:.16)});
  $("#habitCount").textContent=done+" / "+habits.length+" habits";
  $("#habitList").innerHTML=habits.map(x=>{const t=d.habitTimers?.[x[0]]||{elapsedSec:0};return '<div class="habit-row"><button class="habit-timer '+(t.startedAt?"running":"")+'" data-habit-timer="'+x[0]+'" aria-label="Start or stop timer for '+x[1]+'"><span class="timer-symbol">'+(t.startedAt?"Ⅱ":"▶")+'</span><span class="timer-value" data-habit-timer-display="'+x[0]+'">'+formatTime(taskElapsed(t))+'</span></button><span class="habit-copy"><strong>'+x[1]+'</strong><small>'+x[2]+'</small></span><input type="checkbox" data-h="'+x[0]+'" '+(d.habits[x[0]]?"checked":"")+' aria-label="Complete '+x[1]+'"></div>'}).join("");
  document.querySelectorAll("[data-h]").forEach(el=>el.onchange=()=>{d.habits[el.dataset.h]=el.checked;save();render()});
