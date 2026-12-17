@@ -445,93 +445,45 @@ body{background:linear-gradient(180deg,#f8fcfb 0%,#f1f8f7 100%)!important}
 .needle-tip{stroke-width:.6!important}
 .needle-hub{stroke-width:1.8!important}
 
-/* Scale down the entire gauge block by about 50% in width and height */
-#day .day-gauge{
- width:124px!important;min-width:124px!important;max-width:124px!important;
- padding:3px 4px 5px!important;border-radius:13px!important;
- gap:0!important;
-}
-#day .speedometer-svg{width:100%!important;height:auto!important;display:block!important}
-#day .speed-percent{margin-top:-2px!important;gap:1px!important}
-#day .speed-percent strong{font-size:29px!important;letter-spacing:-1px!important}
-#day .speed-percent span{font-size:16px!important}
-#day .speed-caption{font-size:6px!important;letter-spacing:.24em!important;margin-top:2px!important}
-#day .gauge-copy{margin-top:3px!important}
-#day .gauge-copy strong{font-size:8px!important}
-#day .day-head-actions{gap:5px!important}
-#day .refresh-app{width:26px!important;height:26px!important;flex-basis:26px!important}
-@media(max-width:390px){
- #day .day-gauge{width:112px!important;min-width:112px!important;max-width:112px!important}
- #day .speed-percent strong{font-size:26px!important}
- #day .speed-percent span{font-size:15px!important}
- #day .gauge-copy strong{font-size:7px!important}
-}
 
-/* Full-width speedometer with completion percentage underneath */
+/* Single authoritative mobile layout: full-width speedometer and native refresh navigation */
 @media(max-width:900px), (pointer:coarse){
- #day .day-head{position:relative;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
- #day .day-heading{width:100%!important;padding-right:44px!important}
- #day .day-head-actions{display:block!important;width:100%!important;position:relative!important}
- #day .refresh-app{position:fixed!important;top:calc(env(safe-area-inset-top, 0px) + 12px)!important;right:14px!important;width:40px!important;height:40px!important;z-index:2147483647!important;display:grid!important;place-items:center!important;pointer-events:auto!important;touch-action:manipulation!important;-webkit-tap-highlight-color:rgba(32,184,174,.35)!important;box-shadow:0 2px 12px rgba(0,0,0,.18)!important}
+ #day .day-head{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100%!important;gap:8px!important;margin:0 0 14px!important;overflow:visible!important
+ }
+ #day .day-heading{width:100%!important;min-width:0!important;padding:0!important}
+ #day .day-title-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important}
+ #day .day-title-row .title{margin:0!important;font-size:30px!important}
+ #day .refresh-app{
+  appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;
+  position:static!important;flex:0 0 40px!important;width:40px!important;height:40px!important;
+  align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:12px!important;background:#19a878!important;color:#fff!important;
+  text-decoration:none!important;font:800 26px/1 Arial,sans-serif!important;
+  box-shadow:0 3px 10px rgba(25,168,120,.28)!important;pointer-events:auto!important;touch-action:manipulation!important
+ }
+ #day .day-head-actions{
+  display:block!important;position:relative!important;left:50%!important;transform:translateX(-50%)!important;
+  width:100vw!important;max-width:100vw!important;margin:0!important;padding:0 8px!important;
+  box-sizing:border-box!important
+ }
  #day .day-gauge{
   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  width:100%!important;min-width:0!important;max-width:none!important;
-  padding:8px 12px 10px!important;gap:0!important;border-radius:16px!important;
- }
- #day .speedometer-svg{display:block!important;width:100%!important;height:auto!important;max-height:190px!important;overflow:visible!important}
- #day .speed-percent{display:flex!important;align-items:baseline!important;justify-content:center!important;margin:0!important;line-height:1!important;gap:2px!important}
- #day .speed-percent strong{font-size:40px!important;letter-spacing:-1.5px!important}
- #day .speed-percent span{font-size:23px!important}
- #day .gauge-copy{margin-top:3px!important}
- #day .gauge-copy strong{font-size:13px!important;letter-spacing:.02em!important}
-}
-
-/* Gauge spans almost the entire phone width; the dial itself fills its frame */
-@media(max-width:900px), (pointer:coarse){
- #day .day-head{width:100%!important;overflow:visible!important}
- #day .day-head-actions{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw)!important;padding:0 10px!important;box-sizing:border-box!important}
- #day .day-gauge{
-  width:100%!important;max-width:none!important;min-width:0!important;
-  box-sizing:border-box!important;padding:4px 6px 10px!important;
-  margin:0!important;border-radius:18px!important;
+  width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;
+  margin:0!important;padding:4px 4px 10px!important;gap:0!important;border-radius:18px!important;
+  overflow:visible!important
  }
  #day .speedometer-svg{
-  width:100%!important;max-width:none!important;height:auto!important;
-  max-height:none!important;min-height:0!important;overflow:visible!important;
+  display:block!important;width:100%!important;max-width:none!important;height:auto!important;
+  max-height:none!important;overflow:visible!important
  }
- #day .speed-percent{margin-top:-2px!important}
- #day .speed-percent strong{font-size:clamp(44px,13vw,62px)!important}
+ #day .speed-percent{display:flex!important;align-items:baseline!important;justify-content:center!important;margin:0!important;line-height:1!important;gap:2px!important}
+ #day .speed-percent strong{font-size:clamp(46px,13vw,64px)!important;letter-spacing:-1.5px!important}
+ #day .speed-percent span{font-size:24px!important}
  #day .gauge-copy{margin-top:4px!important}
+ #day .gauge-copy strong{font-size:13px!important;letter-spacing:.02em!important}
 }
-
-
-/* Native refresh link beside My Day heading */
-@media(max-width:900px), (pointer:coarse){
- #day .day-head{flex-direction:column!important;align-items:stretch!important}
- #day .day-heading{width:100%!important;padding:0 0 0!important}
- #day .day-title-row{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;width:100%!important}
- #day .day-title-row .title{margin:0!important}
- #day .refresh-app{
-  position:static!important;display:inline-flex!important;flex:0 0 40px!important;
-  align-items:center!important;justify-content:center!important;
-  width:40px!important;height:40px!important;border-radius:12px!important;
-  background:#19a878!important;color:#fff!important;border:0!important;
-  text-decoration:none!important;font-size:26px!important;font-weight:800!important;
-  line-height:1!important;box-shadow:0 3px 10px rgba(25,168,120,.28)!important;
-  z-index:2!important;pointer-events:auto!important;touch-action:manipulation!important
- }
- #day .refresh-app:active{transform:scale(.94)!important;background:#12865f!important}
-}
-
-
-@media(max-width:900px), (pointer:coarse){
- #day .day-title-row .refresh-app{
-  appearance:none!important;-webkit-appearance:none!important;
-  padding:0!important;margin:0!important;cursor:pointer!important;
-  font-family:Arial,sans-serif!important;
- }
-}
-
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
@@ -559,7 +511,7 @@ body{background:linear-gradient(180deg,#f8fcfb 0%,#f1f8f7 100%)!important}
 <div class="section card"><div class="sectionhead"><h2>December checkpoints</h2><span class="pill">Sample structure · Replace with Trello data</span></div><div class="calendar" id="calendar"></div></div>
 </section>
 <section class="view" id="day">
-<div class="day-head"><div class="day-heading"><div class="day-title-row"><h1 class="title">My Day</h1><button class="refresh-app" id="refreshApp" type="button" aria-label="Refresh app" title="Reload page" onclick="window.location.reload()">↻</button></div><div id="dayDateLabel" class="muted"></div></div><div class="day-head-actions"><div class="day-gauge" id="scoreRing" role="img" aria-label="Daily completion"><svg class="speedometer-svg" viewBox="0 0 240 150" aria-hidden="true"><defs><linearGradient id="speedGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ed3f24"/><stop offset="48%" stop-color="#f5c51c"/><stop offset="100%" stop-color="#4bd51c"/></linearGradient><radialGradient id="hubGradient" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#d9eee9"/><stop offset="100%" stop-color="#7fb5a9"/></radialGradient></defs><path d="M8 112 A112 112 0 0 1 232 112" class="speed-guide"/><g id="speedSegments"></g><g class="speed-ticks"><path d="M8 112H25 M62 17l7 15 M120 4v17 M178 17l-7 15 M215 112h17"/><text x="17" y="105">0</text><text x="61" y="45">20</text><text x="120" y="29">50</text><text x="179" y="45">80</text><text x="223" y="105">100</text></g><g id="speedNeedle" transform="rotate(-90 120 112)"><path d="M120 112L120 35" class="needle-shadow"/><path d="M120 112L120 35" class="needle-shaft"/><path d="M120 27L114 43L126 43Z" class="needle-tip"/><circle cx="120" cy="112" r="12" class="needle-hub"/><circle cx="120" cy="112" r="5" class="needle-center"/></g></svg><div class="speed-percent"><strong id="ringPercent">0</strong><span>%</span></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong></div></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
+<div class="day-head"><div class="day-heading"><div class="day-title-row"><h1 class="title">My Day</h1><a class="refresh-app" href="https://maxim771177.github.io/Maxonfits/mobile/?v=20261217-fullwidth-final" aria-label="Refresh app" title="Load latest app version">↻</a></div><div id="dayDateLabel" class="muted"></div></div><div class="day-head-actions"><div class="day-gauge" id="scoreRing" role="img" aria-label="Daily completion"><svg class="speedometer-svg" viewBox="0 0 240 150" aria-hidden="true"><defs><linearGradient id="speedGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ed3f24"/><stop offset="48%" stop-color="#f5c51c"/><stop offset="100%" stop-color="#4bd51c"/></linearGradient><radialGradient id="hubGradient" cx="35%" cy="30%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#d9eee9"/><stop offset="100%" stop-color="#7fb5a9"/></radialGradient></defs><path d="M8 112 A112 112 0 0 1 232 112" class="speed-guide"/><g id="speedSegments"></g><g class="speed-ticks"><path d="M8 112H25 M62 17l7 15 M120 4v17 M178 17l-7 15 M215 112h17"/><text x="17" y="105">0</text><text x="61" y="45">20</text><text x="120" y="29">50</text><text x="179" y="45">80</text><text x="223" y="105">100</text></g><g id="speedNeedle" transform="rotate(-90 120 112)"><path d="M120 112L120 35" class="needle-shadow"/><path d="M120 112L120 35" class="needle-shaft"/><path d="M120 27L114 43L126 43Z" class="needle-tip"/><circle cx="120" cy="112" r="12" class="needle-hub"/><circle cx="120" cy="112" r="5" class="needle-center"/></g></svg><div class="speed-percent"><strong id="ringPercent">0</strong><span>%</span></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong></div></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
 
 <div class="day-columns"><div class="card"><div class="sectionhead"><h2>Ideal Day Template</h2><span class="pill" id="habitCount">0 / 9</span></div><p class="muted">Your daily foundations. Tick them off as you complete them.</p><div id="habitList"></div></div>
 <div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow task-create"><input id="newTask" placeholder="Add a task to today…"><input id="newTaskEstimate" type="number" min="1" max="1440" inputmode="numeric" placeholder="Min" aria-label="Estimated minutes"><button class="btn primary" id="addTask">Add to My Day</button></div><div class="task-create-note">Tasks you add here are saved to this day. Trello sync will be enabled when the integration is connected.</div></div></div><div class="card task-planner"><div class="sectionhead"><h2>Task Planner</h2><span class="pill" id="plannedCount">0 planned</span></div><p class="muted">Keep tasks here until you decide to schedule them for a day.</p><div id="plannedTasks"></div></div></section>
