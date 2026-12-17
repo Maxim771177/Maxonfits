@@ -464,6 +464,26 @@ body{background:linear-gradient(180deg,#f8fcfb 0%,#f1f8f7 100%)!important}
  #day .speed-percent span{font-size:15px!important}
  #day .gauge-copy strong{font-size:7px!important}
 }
+
+/* Wide, low-profile rectangular gauge */
+#day .day-gauge{
+ width:148px!important;min-width:148px!important;max-width:148px!important;
+ padding:5px 7px 6px!important;border-radius:14px!important;
+}
+#day .speedometer-svg{
+ width:100%!important;height:39px!important;display:block!important;
+}
+#day .speed-percent{margin-top:0!important;line-height:1!important}
+#day .speed-percent strong{font-size:27px!important}
+#day .speed-percent span{font-size:15px!important}
+#day .speed-caption{font-size:6px!important;margin-top:1px!important}
+#day .gauge-copy{margin-top:2px!important}
+#day .gauge-copy strong{font-size:8px!important}
+@media(max-width:390px){
+ #day .day-gauge{width:138px!important;min-width:138px!important;max-width:138px!important}
+ #day .speedometer-svg{height:36px!important}
+ #day .speed-percent strong{font-size:25px!important}
+}
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
