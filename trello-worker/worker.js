@@ -3,7 +3,8 @@
  * Required Worker vars: TRELLO_CLIENT_ID, TRELLO_CLIENT_SECRET,
  * REDIRECT_URI, FRONTEND_ORIGIN. Bind KV namespace as TREllo_KV.
  */
-const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","access-control-allow-origin":"*","cache-control":"no-store"}});
+const headers=(env)=>({"content-type":"application/json; charset=utf-8","access-control-allow-origin":env.FRONTEND_ORIGIN,"access-control-allow-credentials":"true","vary":"Origin","cache-control":"no-store"});
+const json=(data,status=200,env)=>new Response(JSON.stringify(data),{status,headers:headers(env)});
 const b64url=(bytes)=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const random=(n=48)=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a)};
 async function token(env,body){
@@ -27,9 +28,10 @@ async function trello(env,path,init={}){
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
-  if(request.method==="OPTIONS")return new Response(null,{headers:{"access-control-allow-origin":env.FRONTEND_ORIGIN||"*","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400"}});
+  if(request.method==="OPTIONS")return new Response(null,{headers:{"access-control-allow-origin":env.FRONTEND_ORIGIN,"access-control-allow-credentials":"true","access-control-allow-methods":"GET,POST,PATCH,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}});
+  if(request.headers.get("Origin") && request.headers.get("Origin")!==env.FRONTEND_ORIGIN)return new Response("Origin not allowed",{status:403});
   try{
-   if(url.pathname==="/health")return json({ok:true,service:"max-fits-trello"});
+   if(url.pathname==="/health")return json({ok:true,service:"max-fits-trello"},200,env);
    if(url.pathname==="/auth/start"){
     const state=random(32),verifier=random(64),challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
     await env.TRELLO_KV.put("oauth:"+state,JSON.stringify({verifier,created:Date.now()}),{expirationTtl:600});
@@ -49,24 +51,24 @@ export default {
    if(url.pathname==="/api/status"){
     const saved=await env.TRELLO_KV.get("trello:tokens","json");return json({connected:!!saved?.refresh_token});
    }
-   if(url.pathname==="/api/me")return json(await trello(env,"members/me?fields=id,username,fullName"));
-   if(url.pathname==="/api/boards")return json(await trello(env,"members/me/boards?filter=open&fields=id,name,url"));
+   if(url.pathname==="/api/me")return json(await trello(env,"members/me?fields=id,username,fullName"),200,env);
+   if(url.pathname==="/api/boards")return json(await trello(env,"members/me/boards?filter=open&fields=id,name,url"),200,env);
    if(url.pathname==="/api/boards"&&request.method==="POST"){
-    const body=await request.json();return json(await trello(env,"boards",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}));
+    const body=await request.json();return json(await trello(env,"boards",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),200,env);
    }
    if(url.pathname==="/api/cards"&&request.method==="POST"){
     const body=await request.json();const p=new URLSearchParams({idList:body.idList,name:body.name,desc:body.desc||""});
-    return json(await trello(env,"cards",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:p}));
+    return json(await trello(env,"cards",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:p}),200,env);
    }
    if(url.pathname==="/api/cards"&&request.method==="PATCH"){
     const body=await request.json();const p=new URLSearchParams({name:body.name||"",desc:body.desc||"",due:body.due||"",closed:String(!!body.closed)});
-    return json(await trello(env,"cards/"+encodeURIComponent(body.id),{method:"PUT",headers:{"content-type":"application/x-www-form-urlencoded"},body:p}));
+    return json(await trello(env,"cards/"+encodeURIComponent(body.id),{method:"PUT",headers:{"content-type":"application/x-www-form-urlencoded"},body:p}),200,env);
    }
    const listMatch=url.pathname.match(/^\/api\/boards\/([^/]+)\/lists$/);
-   if(listMatch)return json(await trello(env,"boards/"+encodeURIComponent(listMatch[1])+"/lists?filter=open"));
+   if(listMatch)return json(await trello(env,"boards/"+encodeURIComponent(listMatch[1])+"/lists?filter=open"),200,env);
    const cardMatch=url.pathname.match(/^\/api\/lists\/([^/]+)\/cards$/);
-   if(cardMatch)return json(await trello(env,"lists/"+encodeURIComponent(cardMatch[1])+"/cards?filter=open"));
-   return json({error:"Not found"},404);
-  }catch(e){return json({error:e.message||"Internal error"},500)}
+   if(cardMatch)return json(await trello(env,"lists/"+encodeURIComponent(cardMatch[1])+"/cards?filter=open"),200,env);
+   return json({error:"Not found"},404,env);
+  }catch(e){return json({error:e.message||"Internal error"},500,env)}
  }
 };
