@@ -192,6 +192,63 @@ body{font-size:16px;letter-spacing:.005em}
  .gauge-copy strong{font-size:11px}
  .gauge-copy{min-width:75px}
 }
+ 
+/* MAX & FITS desktop light workspace refresh */
+:root{--bg:#f6f4ec;--panel:#fffdf7;--panel2:#eef3e7;--line:#d9dfd0;--text:#17251f;--muted:#718078;--teal:#278b42;--gold:#e6b94e;--red:#e46b35}
+body{background:radial-gradient(ellipse at 90% 12%,#fff8e9 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+.app{grid-template-columns:248px minmax(0,1fr);max-width:1900px;margin:0 auto;background:transparent}
+.side{background:linear-gradient(160deg,#18291f,#101d17);border:0;padding:28px 18px;box-shadow:8px 0 30px #243b2410}
+.brand{font-size:22px;color:#f7f6ed;letter-spacing:1.3px}.brand span{color:#a9d78c}.tag{color:#b4c4ae}
+.nav{gap:8px}.nav button{color:#c4d0c3;padding:12px 14px;border-radius:12px;font-size:14px}.nav button.active,.nav button:hover{background:#3c7f32;color:white}.nav b{color:#b4e59a;width:28px}
+.sidefoot{color:#9bab98}
+.main{max-width:none;padding:26px clamp(24px,3vw,54px) 42px}
+.top{padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid #dce1d4;align-items:center}
+.eyebrow{color:#43834a}.title{color:#17251f}.muted,.label{color:#718078}
+.card{background:rgba(255,253,247,.94);border:1px solid #d9dfd0;border-radius:18px;box-shadow:0 5px 20px rgba(50,65,42,.055);padding:20px}
+.btn{background:#f0f4e9;border-color:#cbd8c5;color:#24442c}.btn.primary{background:linear-gradient(180deg,#348f38,#236b2d);border-color:#2a7831;color:white;box-shadow:0 4px 10px #2e7b3028}
+.pill{background:#f0f5e9;border-color:#d2dfc8;color:#526b53}
+.progress{background:#e2e2d5}.progress i{background:linear-gradient(90deg,#e8b94b,#74b64b)}
+.task,.habit-row{border-color:#e4e5da}
+.task input,.habit-row input{accent-color:#348f38}
+.inputrow input,.field{background:#fff;border-color:#d9dfd0;color:#17251f}
+.day-head{display:grid;grid-template-columns:minmax(210px,1fr) minmax(330px,1.2fr) minmax(180px,.8fr) minmax(160px,.7fr);align-items:center;gap:22px;padding:16px 4px 22px;margin-bottom:4px}
+.day-head .title{font-size:38px;margin:0 0 5px}
+.day-gauge{display:grid;grid-template-columns:1fr;justify-items:center;gap:0;background:transparent!important;border:0!important;box-shadow:none!important}
+.score-ring{width:100%;height:auto;aspect-ratio:300/180;max-width:340px;flex:auto;border-radius:0;background:transparent!important;position:relative;display:block;overflow:visible}
+.score-ring:after{display:none}
+.score-ring svg{width:100%;height:auto;display:block;overflow:visible}
+.score-ring b{position:absolute;z-index:2;left:50%;top:69%;transform:translate(-50%,-50%);font-size:34px;color:#17251f}
+.gauge-copy{display:flex;flex-direction:column;align-items:center;gap:1px;color:#718078;font-size:12px;margin-top:-4px}
+.gauge-copy strong{font-size:14px;color:#435d49}
+.day-summary,.streak-card{border-left:1px solid #d9dfd0;padding-left:22px}
+.day-summary h3,.streak-card h3{font-size:16px;margin:0 0 10px}
+.day-summary p{margin:7px 0;color:#4c5b51}
+.streak-number{font-size:30px;font-weight:850;background:#eaf2d8;border-radius:16px;padding:8px 16px;display:inline-block;color:#254b2a}
+.day-workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);gap:20px;align-items:start}
+.day-left,.day-right{display:grid;gap:18px}
+.day-columns{display:grid;grid-template-columns:1fr;gap:16px}
+.day-columns>.card:first-child{grid-row:auto}
+.day-columns>.card:nth-child(2){display:none}
+.day-calendar{margin:0!important}
+.week-calendar .day{background:#f1f5eb;color:#738176;border:1px solid #dce6d7;min-height:68px;border-radius:14px}
+.week-calendar .day b{color:#284b32}
+.week-calendar .day.selected{background:#e2f0d9;border:2px solid #3a9b72;color:#26774c}
+.week-calendar .day.selected b{color:#1c5b36}
+.habit-row{display:flex;flex-direction:row-reverse;justify-content:space-between;padding:12px 4px;font-size:14px}
+.habit-row input{width:20px;height:20px}
+.habit-row span{flex:1}
+.habit-row small{color:#87938a}
+.day-columns .sectionhead h2,.task-planner h2{font-size:21px}
+.focus-card .timer-time{font-size:48px;font-weight:850;text-align:center;letter-spacing:-2px;margin:12px 0 0}
+.focus-card .timer-mode{text-align:center;color:#718078;margin-bottom:16px}
+.focus-controls{display:flex;justify-content:center;gap:10px}
+.quick-stats .barrow span:first-child{width:120px;color:#5c6a5e}
+.quick-stats .barrow em{color:#253b2a}
+.trello-mini{display:flex;align-items:center;gap:12px}
+.trello-mini .trello-mark{font-size:30px;color:#348f38}
+@media(max-width:1150px){.day-head{grid-template-columns:1fr 1.2fr}.day-summary,.streak-card{border-left:0;padding-left:0}.day-workspace{grid-template-columns:1fr}.day-right{grid-template-columns:1fr 1fr}}
+@media(max-width:850px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:5;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);gap:10px}.brand{font-size:17px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px 10px}.nav b{width:auto;margin-right:5px}.sidefoot{display:none}.main{padding:22px 15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.title{font-size:27px}.top{align-items:flex-start;flex-direction:column}.day-head{grid-template-columns:1fr 1fr;gap:10px}.day-head .title{font-size:30px}.day-right{grid-template-columns:1fr}.day-workspace{grid-template-columns:1fr}}
+
 </style></head>
 <body><div class="app">
 <aside class="side"><div><div class="brand">MAX <span>AND</span> FIT</div><div class="tag">AMBITIONS · DISCIPLINE · RESULTS</div></div>
@@ -219,10 +276,25 @@ body{font-size:16px;letter-spacing:.005em}
 <div class="section card"><div class="sectionhead"><h2>December checkpoints</h2><span class="pill">Sample structure · Replace with Trello data</span></div><div class="calendar" id="calendar"></div></div>
 </section>
 <section class="view" id="day">
-<div class="day-head"><div class="day-heading"><h1 class="title">My Day</h1><div id="dayDateLabel" class="muted"></div></div><div class="day-gauge"><div class="score-ring" id="scoreRing"><b id="ringPercent">0%</b></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong><span>daily actions</span></div></div></div><div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
-
-<div class="day-columns"><div class="card"><div class="sectionhead"><h2>Ideal Day Template</h2><span class="pill" id="habitCount">0 / 9</span></div><p class="muted">Your daily foundations. Tick them off as you complete them.</p><div id="habitList"></div></div>
-<div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow"><input id="newTask" placeholder="Add a planned task…"><button class="btn primary" id="addTask">Add to plan</button></div></div></div><div class="card task-planner"><div class="sectionhead"><h2>Task Planner</h2><span class="pill" id="plannedCount">0 planned</span></div><p class="muted">Keep tasks here until you decide to schedule them for a day.</p><div id="plannedTasks"></div></div></section>
+<div class="day-head">
+ <div class="day-heading"><h1 class="title">My Day <button class="refresh-app" id="desktopRefresh" aria-label="Refresh" title="Refresh page">↻</button></h1><div id="dayDateLabel" class="muted"></div></div>
+ <div class="day-gauge"><div class="score-ring" id="scoreRing"><svg viewBox="0 0 300 180" aria-hidden="true"><defs><linearGradient id="desktopGauge" x1="0" x2="1"><stop offset="0" stop-color="#eaa83b"/><stop offset=".5" stop-color="#e6cf63"/><stop offset="1" stop-color="#70b84d"/></linearGradient></defs><path d="M18 150 A132 132 0 0 1 282 150" fill="none" stroke="#e8e8dc" stroke-width="17" stroke-linecap="round"/><path d="M18 150 A132 132 0 0 1 282 150" fill="none" stroke="url(#desktopGauge)" stroke-width="17" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="0"/><g id="desktopNeedle" transform="rotate(-90 150 150)"><path d="M150 150L150 45" stroke="#25352c" stroke-width="5" stroke-linecap="round"/><path d="M150 34L142 52L158 52Z" fill="#25352c"/><circle cx="150" cy="150" r="9" fill="#2e963f" stroke="#fff" stroke-width="3"/></g><g fill="#526258" font-size="12" font-weight="700"><text x="18" y="170">0</text><text x="73" y="57">20</text><text x="145" y="28">50</text><text x="215" y="57">80</text><text x="268" y="170">100</text></g></svg><b id="ringPercent">0%</b></div><div class="gauge-copy"><strong id="dayScoreText">0 / 11 completed</strong><span>daily actions</span></div></div>
+ <div class="day-summary"><h3>Today</h3><p>🟢 <span id="heroDone">0</span> completed</p><p>◯ <span id="heroRemaining">11</span> remaining</p><p>◎ <span id="heroTotal">11</span> total</p></div>
+ <div class="streak-card"><h3>🔥 Streak</h3><div class="streak-number">6 days</div></div>
+</div>
+<div class="day-workspace">
+ <div class="day-left">
+  <div class="card day-calendar"><div class="calendar-nav"><button class="btn small" id="prevWeek">‹</button><b id="monthLabel"></b><button class="btn small" id="nextWeek">›</button></div><div class="calendar week-calendar" id="dayCalendar"></div></div>
+  <div class="day-columns"><div class="card"><div class="sectionhead"><h2>Ideal Day Template</h2><span class="pill" id="habitCount">0 / 9</span></div><p class="muted">Your daily foundations. Tick them off as you complete them.</p><div id="habitList"></div></div>
+  <div class="card"><div class="sectionhead"><h2>Today's Tasks</h2><span class="pill" id="dayProgress">0 / 2</span></div><p class="muted">One-time actions planned for this day.</p><div id="dayTasks"></div><div class="inputrow"><input id="newTask" placeholder="Add a planned task…"><button class="btn primary" id="addTask">Add to plan</button></div></div></div>
+  <div class="card task-planner"><div class="sectionhead"><h2>Task Planner</h2><span class="pill" id="plannedCount">0 planned</span></div><p class="muted">Keep tasks here until you decide to schedule them for a day.</p><div id="plannedTasks"></div></div>
+ </div>
+ <aside class="day-right">
+  <div class="card focus-card"><div class="sectionhead"><h2>◴ Focus Timers</h2><span class="pill">Deep Focus</span></div><div class="timer-time" id="focusClock">25:00</div><div class="timer-mode">Pomodoro · 25 minutes</div><div class="focus-controls"><button class="btn primary" id="focusStart">▶ Start</button><button class="btn" id="focusReset">↺ Reset</button></div></div>
+  <div class="card quick-stats"><div class="sectionhead"><h2>▥ Quick Stats</h2></div><div class="barrow"><span>Weekly progress</span><div class="progress"><i style="width:38%"></i></div><em>38%</em></div><div class="barrow"><span>Monthly progress</span><div class="progress"><i style="width:18%"></i></div><em>18%</em></div><div class="barrow"><span>Goals this month</span><div class="progress"><i style="width:38%"></i></div><em>3 / 8</em></div><div class="barrow"><span>Checkpoints</span><div class="progress"><i style="width:29%"></i></div><em>12 / 42</em></div></div>
+  <div class="card trello-mini"><div class="trello-mark">▦</div><div style="flex:1"><strong>Trello</strong><div class="muted">December tasks</div></div><button class="btn small" data-view="projects">↗</button></div>
+ </aside>
+</div></section>
 <section class="view" id="goals"><div class="eyebrow">FROM VISION TO EXECUTION</div><h1 class="title">Goals & milestones</h1><p class="muted">A nested path from 5-year vision to the next action. Demo hierarchy for now.</p><div class="list"><div class="card"><b>5-year vision</b><p class="muted">Define the life and outcomes you want to build.</p><div class="progress"><i style="width:18%"></i></div><small class="muted">Long-term direction · 18% illustrative</small></div><div class="card" style="margin-left:18px"><b>3-year milestones</b><p class="muted">Major capabilities, financial position and projects.</p></div><div class="card" style="margin-left:36px"><b>2027 annual outcomes</b><p class="muted">Measurable results for the year.</p></div><div class="card" style="margin-left:54px"><b>Quarter → Month → Week → Day</b><p class="muted">Break outcomes into deliverables, weekly commitments and daily tasks.</p></div></div></section>
 <section class="view" id="week"><div class="eyebrow">REFLECT · LEARN · PLAN</div><h1 class="title">Weekly review</h1><div class="two"><div class="card"><h2>Review prompts</h2><label class="label">What went well?</label><textarea class="field" rows="3" placeholder="Wins and progress…"></textarea><p><label class="label">What didn't go to plan?</label></p><textarea class="field" rows="3" placeholder="Obstacles and unfinished tasks…"></textarea><p><label class="label">What will I change next week?</label></p><textarea class="field" rows="3" placeholder="Lessons and adjustments…"></textarea><button class="btn primary" onclick="toast('Review saved in this demo session.')">Save review</button></div><div class="card"><h2>Next week's priorities</h2><p class="muted">Choose 3 outcomes that move your monthly goals forward.</p><input class="field" placeholder="Priority 1"><p><input class="field" placeholder="Priority 2"></p><input class="field" placeholder="Priority 3"></div></div></section>
 <section class="view" id="projects"><div class="eyebrow">CONNECTED WORKSPACE</div><h1 class="title">Projects & Trello</h1><div class="card"><div class="syncbox"><div style="font-size:30px">▦</div><div style="flex:1"><b>Trello integration</b><div class="muted" style="font-size:13px">Not connected yet. This prototype cannot access your Trello account until OAuth/API credentials and an integration backend are configured.</div></div><span class="pill"><i class="syncdot"></i> Awaiting connection</span></div><div class="section"><button class="btn primary" id="trelloBtn2">Connect Trello</button></div></div><div class="section card"><h2>How sync will work</h2><div class="list"><div>↔ Import existing boards, lists and cards.</div><div>↔ Map Trello cards to LIFE goals, milestones and projects.</div><div>↔ Sync task status, due dates and descriptions both ways.</div><div>↔ Keep an activity log and prevent duplicate updates.</div></div></div></section>
@@ -242,7 +314,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function render(){
  const d=data(),done=habits.filter(x=>d.habits[x[0]]).length+d.tasks.filter(x=>x.done).length,total=habits.length+d.tasks.length,p=Math.round(done/total*100);
  $("#dayDateLabel").textContent=selected.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
- $("#ringPercent").textContent=p+"%";$("#dayScoreText").textContent=done+" / "+total+" completed";$("#scoreRing").style.background="conic-gradient(var(--teal) "+p+"%,#263b40 "+p+"%)";
+ $("#ringPercent").textContent=p+"%";$("#dayScoreText").textContent=done+" / "+total+" completed";$("#desktopNeedle").setAttribute("transform","rotate("+(-90+p*1.8)+" 150 150)");$("#heroDone").textContent=done;$("#heroRemaining").textContent=total-done;$("#heroTotal").textContent=total;
  $("#habitCount").textContent=done+" / "+habits.length+" habits";
  $("#habitList").innerHTML=habits.map(x=>'<label class="habit-row"><input type="checkbox" data-h="'+x[0]+'" '+(d.habits[x[0]]?"checked":"")+'><span>'+x[3]+'　<strong>'+x[1]+'</strong><br><small>'+x[2]+'</small></span></label>').join("");
  document.querySelectorAll("[data-h]").forEach(el=>el.onchange=()=>{d.habits[el.dataset.h]=el.checked;save();render()});
@@ -265,6 +337,14 @@ function saveNote(){let v=$("#journalText").value.trim();if(!v)return;let p=docu
 let now=new Date();$("#date").textContent=now.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});$("#greeting").textContent=now.getHours()<12?"Good morning.":now.getHours()<18?"Good afternoon.":"Good evening.";let cal="";for(let i=1;i<=31;i++){let x=new Date(now.getFullYear(),now.getMonth(),i);cal+='<div class="day">'+x.toLocaleDateString("en",{weekday:"short"})+'<b>'+i+'</b></div>'}$("#calendar").innerHTML=cal;load();render();
 
 /* Coarse-pointer devices should open the focused mobile Today screen */
+
+// Desktop focus timer
+let focusSeconds=25*60,focusInterval=null;
+function paintFocus(){const m=String(Math.floor(focusSeconds/60)).padStart(2,"0"),ss=String(focusSeconds%60).padStart(2,"0");const el=document.getElementById("focusClock");if(el)el.textContent=m+":"+ss;}
+document.getElementById("focusStart").addEventListener("click",function(){if(focusInterval){clearInterval(focusInterval);focusInterval=null;this.textContent="▶ Start";return;}this.textContent="Ⅱ Pause";focusInterval=setInterval(()=>{if(focusSeconds>0){focusSeconds--;paintFocus();}else{clearInterval(focusInterval);focusInterval=null;document.getElementById("focusStart").textContent="▶ Start";toast("Focus session complete.");}},1000);});
+document.getElementById("focusReset").addEventListener("click",()=>{if(focusInterval)clearInterval(focusInterval);focusInterval=null;focusSeconds=25*60;paintFocus();document.getElementById("focusStart").textContent="▶ Start";});
+document.getElementById("desktopRefresh").addEventListener("click",()=>window.location.reload());
+
 const mobileDevice=window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
 if(mobileDevice){show("day");}
 
