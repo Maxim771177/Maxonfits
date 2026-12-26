@@ -110,3 +110,39 @@ test("habits: one card with every day of the month, ticks go both ways, no dupli
   expect(t.checklists[0].checkItems[4].state).toBe("incomplete");
   expect(ctx.planned).toEqual([]);
 });
+
+test("weekly list stays weekly even with a past due date; overdue today cards are carried", async () => {
+  const t = fake([card("8 videos", 5, { due: new Date(2026, 11, 20, 9).toISOString() }), card("late", 2, { due: new Date(2026, 11, 24, 9).toISOString() })]);
+  const api = async (m, p, b) => (p.endsWith("/lists") ? [...(await t.api(m, p)), { id: "list5", name: "🗓 На этой неделе" }] : t.api(m, p, b));
+  const ctx = context();
+  await syncOnce(api, ctx, NOW);
+  expect(ctx.planned.map((x) => [x.t, x.bucket])).toEqual([["8 videos", "week"]]);
+  expect(ctx.store[today].tasks.map((x) => [x.t, x.carriedFrom])).toEqual([["late", "2026-12-24"]]);
+  expect(t.writes).toEqual([]);
+});
+test("yesterday's unfinished task moves to today, stays marked, defaults and done stay", async () => {
+  const t = fake();
+  const ctx = context({ store: { "2026-12-25": { tasks: [{ id: "task-" + NOW.getTime(), t: "call" }, { id: "task-2026-12-25-0", t: "default" }, { id: "task-1700000000001", t: "did", done: true, trelloId: "x", syncedDone: true }] } } });
+  await syncOnce(t.api, ctx, NOW);
+  expect(ctx.store[today].tasks.map((x) => [x.t, x.carriedFrom])).toEqual([["call", "2026-12-25"]]);
+  expect(ctx.store["2026-12-25"].tasks.map((x) => x.t)).toEqual(["default", "did"]);
+});
+test("why and category are saved in the card and read back, other text is kept", async () => {
+  const t = fake([card("Work With Me 2 edit", 2, { desc: "notes" })]);
+  const ctx = context();
+  await syncOnce(t.api, ctx, NOW);
+  expect(ctx.store[today].tasks[0].cat).toBe("Work With Me 2");
+  ctx.store[today].tasks[0].why = "income";
+  await syncOnce(t.api, ctx, NOW);
+  expect(t.cards[0].desc).toBe("notes\nWhy: income\nCategory: Work With Me 2");
+  const other = context();
+  await syncOnce(t.api, other, NOW);
+  expect(other.store[today].tasks[0].why).toBe("income");
+});
+test("a stale device does not reopen a card finished elsewhere", async () => {
+  const t = fake([card("a", 4, { dueComplete: true })]);
+  const ctx = context({ store: { "2026-12-25": { tasks: [{ id: "trello-a", t: "a", trelloId: "a", trelloBoard: "board12", syncedPlace: "2026-12-25", syncedDone: false }] } } });
+  await syncOnce(t.api, ctx, NOW);
+  expect(t.writes).toEqual([]);
+  expect(ctx.store[today].tasks[0].done).toBe(true);
+});

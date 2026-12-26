@@ -4,13 +4,52 @@
   "use strict";
   const WORKER = "https://max-fits-trello.m89099993056.workers.dev";
   const MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
-  const LISTS = { today: "сегодня", tomorrow: "завтра", done: "сделано", inbox: "необходимо сделать", habits: "привычки" };
+  const LISTS = { today: "сегодня", tomorrow: "завтра", done: "сделано", week: "на этой неделе", inbox: "необходимо сделать", habits: "привычки" };
   const BACKLOG = ["необходимо сделать", "на этой неделе", "на следующей неделе", "мяч у меня"];
 
   const dayKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const fromKey = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const listKind = (list) => (list ? list.name.toLowerCase() : "");
+
+  const CATEGORIES = ["Work With Me 1", "Work With Me 2", "Study With Me 1", "Study With Me 2", "Max and Rise", "Finance", "Health", "Family", "Self-development", "Other"];
+  function guessCategory(name) {
+    const m = /(work|study) with me\s*#?([12])?/i.exec(name);
+    if (m) return (m[1].toLowerCase() === "work" ? "Work" : "Study") + " With Me " + (m[2] || "1");
+    return /max (and|&) rise|\bLR\b|личностн/i.test(name) ? "Max and Rise" : "";
+  }
+  function defaultWhy(cat) {
+    if (/With Me/.test(cat)) return "Money: monetizing my YouTube channels";
+    return cat === "Max and Rise" ? "Mission: personal growth, for the soul" : "";
+  }
+  const meta = (task) => JSON.stringify([task.why || "", task.cat || ""]);
+  function readMeta(desc) {
+    const line = (label) => (new RegExp("^" + label + ": *(.*)$", "m").exec(desc || "") || [])[1] || "";
+    return { why: line("Why"), cat: line("Category") };
+  }
+  function writeMeta(desc, task) {
+    const rest = (desc || "").split("\n").filter((l) => !/^(Why|Category):/.test(l)).join("\n").trim();
+    return [rest, task.why && "Why: " + task.why, task.cat && "Category: " + task.cat].filter(Boolean).join("\n");
+  }
+
+  const isDefault = (task) => /^task-\d{4}-/.test(task.id || "");
+
+  // Unfinished tasks from the last week move to today and keep the date they were planned for.
+  function carryOver(store, today, newDay) {
+    let moved = 0;
+    const now = dayKey(today), oldest = dayKey(addDays(today, -7));
+    for (const [date, day] of Object.entries(store)) {
+      if (date >= now || date < oldest || !day.tasks) continue;
+      for (const task of day.tasks.filter((t) => !t.done && !isDefault(t))) {
+        day.tasks.splice(day.tasks.indexOf(task), 1);
+        task.carriedFrom = task.carriedFrom || date;
+        delete task.startedAt;
+        (store[now] || (store[now] = newDay())).tasks.unshift(task);
+        moved++;
+      }
+    }
+    return moved;
+  }
 
   async function loadBoards(api, now) {
     const all = await api("GET", "/api/boards");
@@ -29,9 +68,10 @@
   }
 
   // Where a locally edited task should live in Trello.
-  function target(boards, place, today) {
+  function target(boards, place, today, bucket) {
     const board = (place !== "planner" && boards.find((b) => b.month === place.slice(0, 7))) || boards[0];
     let list = board.find(LISTS.inbox), due = null;
+    if (place === "planner" && bucket !== "later") list = board.find(LISTS.week) || list;
     if (place === dayKey(today)) list = board.find(LISTS.today) || list;
     else if (place === dayKey(addDays(today, 1))) list = board.find(LISTS.tomorrow) || list;
     else if (place !== "planner") { const d = fromKey(place); d.setHours(9); due = d.toISOString(); }
@@ -43,7 +83,12 @@
   function placeOf(card, list, today) {
     const kind = listKind(list);
     if (kind.includes(LISTS.done) || kind.includes(LISTS.habits)) return null;
-    if (card.due) return dayKey(new Date(card.due));
+    if (kind.includes(LISTS.week) || kind.includes("на следующей неделе")) return "planner"; // weekly work is never "today" by itself
+    if (card.due) {
+      const due = dayKey(new Date(card.due));
+      if (due >= dayKey(today)) return due;
+      return BACKLOG.some((part) => kind.includes(part)) ? "planner" : dayKey(today); // overdue
+    }
     if (kind.includes(LISTS.today)) return dayKey(today);
     if (kind.includes(LISTS.tomorrow)) return dayKey(addDays(today, 1));
     return BACKLOG.some((part) => kind.includes(part)) ? "planner" : null;
@@ -65,13 +110,17 @@
     for (const { task, place } of entries(ctx.store, ctx.planned)) {
       if (!task.trelloId) {
         if (!isNew(task, place, ctx.state)) continue;
-        const to = target(boards, place, today);
+        if (place === "planner" && !task.bucket) task.bucket = "week";
+        task.cat = task.cat || guessCategory(task.t);
+        const to = target(boards, place, today, task.bucket);
         const body = { name: task.t, idList: to.list.id };
         if (to.due) body.due = to.due;
+        const desc = writeMeta("", task);
+        if (desc) body.desc = desc;
         const card = await api("POST", "/api/cards", body);
-        Object.assign(task, { trelloId: card.id, trelloBoard: to.board.id, syncedDone: false, syncedPlace: place });
+        Object.assign(task, { trelloId: card.id, trelloBoard: to.board.id, syncedDone: false, syncedPlace: place, syncedBucket: task.bucket, syncedMeta: meta(task) });
         // The snapshot was taken before this card existed; without it the pull would drop the task.
-        to.board.cards.push({ id: card.id, name: task.t, idList: to.list.id, due: to.due, dueComplete: false });
+        to.board.cards.push({ id: card.id, name: task.t, idList: to.list.id, due: to.due, desc, dueComplete: false });
         ctx.persist();
       }
       const patch = {};
@@ -81,10 +130,19 @@
         const list = done ? to.board.find(LISTS.done) : to.list;
         patch.dueComplete = done;
         if (list) patch.idList = list.id;
-      } else if (!done && task.syncedPlace !== place) {
-        const to = target(boards, place, today);
-        patch.idList = to.list.id;
-        patch.due = to.due;
+      } else if (!done && (task.syncedPlace !== place || (place === "planner" && task.bucket !== task.syncedBucket))) {
+        const snap = boards.flatMap((x) => x.cards.map((card) => ({ card, list: x.lists.find((l) => l.id === card.idList) }))).find((x) => x.card.id === task.trelloId);
+        // Finished elsewhere: a stale copy on this device must not reopen it.
+        if (!snap || (!snap.card.dueComplete && !listKind(snap.list).includes(LISTS.done))) {
+          const to = target(boards, place, today, task.bucket);
+          patch.idList = to.list.id;
+          patch.due = task.carriedFrom && place === dayKey(today) ? target(boards, task.carriedFrom, fromKey("2000-01-01")).due : to.due;
+        }
+      }
+      if (task.syncedMeta !== undefined && meta(task) !== task.syncedMeta) {
+        const card = boards.flatMap((x) => x.cards).find((c) => c.id === task.trelloId);
+        if (card) patch.desc = writeMeta(card.desc, task);
+        task.syncedMeta = meta(task);
       }
       if (!Object.keys(patch).length) continue;
       try {
@@ -92,7 +150,7 @@
       } catch (e) {
         if (!/Trello error 404/.test(e.message)) throw e; // card was deleted in Trello
       }
-      Object.assign(task, { syncedDone: done, syncedPlace: place });
+      Object.assign(task, { syncedDone: done, syncedPlace: place, syncedBucket: task.bucket });
       // Reflect the change in the already fetched snapshot so the pull below does not undo it.
       for (const b of boards) {
         const card = b.cards.find((c) => c.id === task.trelloId);
@@ -113,6 +171,20 @@
     else (ctx.store[place] || (ctx.store[place] = ctx.newDay())).tasks.push(task);
   }
 
+  function annotate(task, card) {
+    const found = readMeta(card.desc);
+    task.cat = found.cat || guessCategory(card.name);
+    task.why = found.why;
+    task.syncedMeta = meta(task);
+  }
+
+  function bucketize(task, card, list, place, today) {
+    if (place === "planner") {
+      task.bucket = task.syncedBucket = listKind(list).includes(LISTS.week) ? "week" : "later";
+      task.due = card.due || null;
+    } else if (card.due && dayKey(new Date(card.due)) < dayKey(today) && place === dayKey(today)) task.carriedFrom = dayKey(new Date(card.due));
+  }
+
   function pull(boards, ctx, today) {
     const cards = new Map();
     for (const b of boards) for (const card of b.cards) cards.set(card.id, { card, board: b, list: b.lists.find((l) => l.id === card.idList) });
@@ -131,6 +203,7 @@
       if (!!task.done !== !!task.syncedDone) continue; // local change still waiting to be sent
       const done = hit.card.dueComplete || listKind(hit.list).includes(LISTS.done);
       task.t = hit.card.name;
+      if (task.syncedMeta === undefined || meta(task) === task.syncedMeta) annotate(task, hit.card);
       task.trelloBoard = hit.board.id;
       task.done = task.syncedDone = done;
       if (done) continue;
@@ -138,6 +211,7 @@
       if (next === null) { removeTask(ctx, task, place); continue; }
       if (next !== place) { removeTask(ctx, task, place); insertTask(ctx, task, next); }
       task.syncedPlace = next;
+      bucketize(task, hit.card, hit.list, next, today);
     }
     for (const [id, { card, board, list }] of cards) {
       if (seen.has(id) || ctx.state.dismissed.includes(id) || card.dueComplete) continue;
@@ -145,6 +219,8 @@
       if (place === null) continue;
       const task = { t: card.name, trelloId: id, trelloBoard: board.id, syncedPlace: place, syncedDone: false, source: "trello", sourceLabel: list.name };
       if (place !== "planner") Object.assign(task, { id: "trello-" + id, tag: "Trello", done: false, elapsedSec: 0 });
+      annotate(task, card);
+      bucketize(task, card, list, place, today);
       insertTask(ctx, task, place);
     }
   }
@@ -192,6 +268,7 @@
   async function syncOnce(api, ctx, now) {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const boards = await loadBoards(api, now);
+    carryOver(ctx.store, today, ctx.newDay);
     await push(api, boards, ctx, today);
     pull(boards, ctx, today);
     ctx.persist();
@@ -199,7 +276,7 @@
     return boards[0].name;
   }
 
-  if (typeof module !== "undefined") { module.exports = { syncOnce, dayKey }; return; }
+  if (typeof module !== "undefined") { module.exports = { syncOnce, dayKey, carryOver, guessCategory }; return; }
 
   /* ---------- browser wiring ---------- */
   const PASS = "maxfit-trello-pass", STATE = "maxfit-trello-state";
@@ -223,6 +300,8 @@
     const el = document.getElementById("trelloStatus");
     if (el) el.textContent = text;
     document.querySelectorAll("#trelloBtn,#trelloBtn2").forEach((b) => (b.textContent = localStorage.getItem(PASS) ? "Sync Trello" : "Connect Trello"));
+    const day = document.getElementById("trelloBtnDay");
+    if (day) day.textContent = !localStorage.getItem(PASS) ? "Connect Trello" : /^Synced/.test(text) ? "✓ " + text : text;
   }
 
   async function sync(manual) {
@@ -279,7 +358,117 @@
     if (item && item.trelloId) { state.dismissed.push(item.trelloId); writeState(); }
   }, true);
 
-  document.querySelectorAll("#trelloBtn,#trelloBtn2").forEach((b) => (b.onclick = () => (localStorage.getItem(PASS) ? sync(true) : askPassword())));
+  const newDay = () => ({ habits: {}, tasks: defaults.map((x) => ({ ...x })) });
+  const shortDate = (k) => fromKey(k).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; return n; };
+  const chip = (label, onclick) => { const b = el("button", "mf-chip", label); b.type = "button"; b.onclick = onclick; return b; };
+  const changed = () => { save(); render(); };
+
+  const style = document.createElement("style");
+  style.textContent = ".mf-why{font-size:12px;opacity:.75;margin-bottom:2px}.mf-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mf-chip{font:inherit;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid #9bd8cc;background:transparent;color:inherit;cursor:pointer}.mf-overdue{box-shadow:inset 4px 0 0 #d92d20}.mf-overdue .taskname,.mf-red{color:#d92d20}.mf-group{font-weight:700;margin:14px 0 6px}.mf-item{padding:10px 0;border-bottom:1px solid rgba(128,128,128,.2)}dialog{border:1px solid #9bd8cc;border-radius:14px}html body #day .card.mf-planner{background:#fff!important;color:#10231f!important;border:1px solid #9bd8cc!important}html body #day .card.mf-planner h2,html body #day .card.mf-planner p,html body #day .card.mf-planner .muted,html body #day .card.mf-planner .mf-why,html body #day .card.mf-planner .mf-group,html body #day .card.mf-planner .taskname,html body #day .card.mf-planner .mf-chip{color:#10231f!important}html body #day .card.mf-planner .mf-overdue .taskname{color:#d92d20!important}#trelloBtnDay{display:block;margin-top:8px;font-size:12px;padding:4px 10px}";
+  document.head.appendChild(style);
+
+  // Move a task between a day and the planner without losing its Trello card or timer.
+  function toDay(item, from, date) {
+    from.splice(from.indexOf(item), 1);
+    if (!item.id) Object.assign(item, { id: "task-" + Date.now(), tag: "Planned", done: false, elapsedSec: 0 });
+    delete item.carriedFrom;
+    (store[date] || (store[date] = newDay())).tasks.unshift(item);
+    changed();
+  }
+  function toPlanner(item, from, bucket) {
+    from.splice(from.indexOf(item), 1);
+    stopTaskTimer(item);
+    delete item.carriedFrom;
+    item.bucket = bucket;
+    plannedTasks.push(item);
+    changed();
+  }
+  function datePick(item, from) {
+    const input = el("input", "mf-chip");
+    input.type = "date";
+    input.min = dayKey(new Date());
+    input.setAttribute("aria-label", "Move to a date");
+    input.onchange = () => input.value && toDay(item, from, input.value);
+    return input;
+  }
+  function editMeta(item) {
+    const dialog = document.createElement("dialog");
+    dialog.innerHTML = '<form method="dialog" style="display:grid;gap:10px;min-width:260px"><label>Why do I need this?<br><input name="why" style="width:100%;font-size:16px;padding:8px"></label><label>Category<br><select name="cat" style="width:100%;font-size:16px;padding:8px"><option value="">—</option></select></label><button class="btn primary" value="ok">Save</button><button class="btn" value="">Cancel</button></form>';
+    const why = dialog.querySelector("input"), cat = dialog.querySelector("select");
+    CATEGORIES.forEach((c) => cat.add(new Option(c, c)));
+    why.value = item.why || "";
+    cat.value = item.cat || guessCategory(item.t);
+    document.body.appendChild(dialog);
+    dialog.addEventListener("close", () => {
+      if (dialog.returnValue === "ok") { item.why = why.value.trim(); item.cat = cat.value; changed(); }
+      dialog.remove();
+    });
+    dialog.showModal();
+  }
+  function whyLine(item) {
+    const cat = item.cat || guessCategory(item.t);
+    const why = item.why || defaultWhy(cat);
+    return el("div", "mf-why", [cat, why || "Why? Tap ✎"].filter(Boolean).join(" · "));
+  }
+
+  function decorateDay() {
+    const day = store[dayKey(selected)];
+    if (!day) return;
+    document.querySelectorAll("#dayTasks .task").forEach((row) => {
+      const id = row.querySelector("[data-timer]")?.dataset.timer;
+      const item = day.tasks.find((t) => t.id === id);
+      const main = row.querySelector(".task-main");
+      if (!item || !main) return;
+      main.prepend(whyLine(item));
+      const late = !item.done && (item.carriedFrom || dayKey(selected) < dayKey(new Date()));
+      if (late) {
+        row.classList.add("mf-overdue");
+        main.append(el("div", "mf-why mf-red", "Not done · planned for " + shortDate(item.carriedFrom || dayKey(selected))));
+      }
+      const actions = el("div", "mf-actions");
+      actions.append(chip("✎ Why", () => editMeta(item)), chip("→ This week", () => toPlanner(item, day.tasks, "week")), datePick(item, day.tasks));
+      main.append(actions);
+    });
+  }
+
+  renderPlanner = function () {
+    const host = document.getElementById("plannedTasks");
+    if (!host) return;
+    host.textContent = "";
+    document.getElementById("plannedCount").textContent = plannedTasks.length + " planned";
+    for (const [bucket, title] of [["week", "Weekly tasks"], ["later", "Later / backlog"]]) {
+      const items = plannedTasks.filter((t) => (t.bucket || "later") === bucket);
+      host.append(el("div", "mf-group", title + " · " + items.length));
+      items.sort((a, b) => (a.cat || "~").localeCompare(b.cat || "~"));
+      for (const item of items) {
+        const row = el("div", "mf-item");
+        const overdue = item.due && dayKey(new Date(item.due)) < dayKey(new Date());
+        if (overdue) row.classList.add("mf-overdue");
+        row.append(whyLine(item), el("div", "taskname", item.t));
+        const actions = el("div", "mf-actions");
+        const remove = chip("×");
+        remove.dataset.removePlanned = plannedTasks.indexOf(item);
+        remove.onclick = () => { plannedTasks.splice(plannedTasks.indexOf(item), 1); save(); render(); };
+        actions.append(
+          chip("Add to My Day", () => toDay(item, plannedTasks, dayKey(selected))),
+          chip(bucket === "week" ? "Later" : "This week", () => { item.bucket = bucket === "week" ? "later" : "week"; changed(); }),
+          chip("✎ Why", () => editMeta(item)), datePick(item, plannedTasks), remove);
+        row.append(actions);
+        host.append(row);
+      }
+    }
+  };
+  document.getElementById("plannedTasks")?.closest(".card")?.classList.add("mf-planner");
+  const baseRender = render;
+  render = function () {
+    carryOver(store, new Date(new Date().setHours(0, 0, 0, 0)), newDay) && localSave();
+    baseRender();
+    decorateDay();
+  };
+  render();
+
+  document.querySelectorAll("#trelloBtn,#trelloBtn2,#trelloBtnDay").forEach((b) => (b.onclick = () => (localStorage.getItem(PASS) ? sync(true) : askPassword())));
   document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
   setInterval(() => { if (!document.hidden) sync(); }, 60000);
   status("Not connected");
