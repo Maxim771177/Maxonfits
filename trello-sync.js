@@ -38,6 +38,7 @@
     return [rest, task.why && "Why: " + task.why, task.cat && "Category: " + task.cat, task.added && "My Day: yes"].filter(Boolean).join("\n");
   }
 
+  const DEMO = ["Plan the day's top 3 outcomes", "Move one important project forward"];
   const isDefault = (task) => /^task-\d{4}-/.test(task.id || "");
 
   // A Trello card planned for a day is only a suggestion until it is added to My Day.
@@ -47,6 +48,13 @@
   function carryOver(store, today, newDay) {
     let moved = 0;
     const now = dayKey(today), oldest = dayKey(addDays(today, -7));
+    // Demo tasks the first version put on every day; finished ones stay as history.
+    for (const day of Object.values(store)) {
+      if (!day.tasks) continue;
+      const kept = day.tasks.filter((t) => t.done || t.trelloId || !isDefault(t) || !DEMO.includes(t.t));
+      moved += day.tasks.length - kept.length;
+      day.tasks = kept;
+    }
     for (const [date, day] of Object.entries(store)) {
       if (date >= now || date < oldest || !day.tasks) continue;
       for (const task of day.tasks.filter((t) => !t.done && !isDefault(t))) {

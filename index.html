@@ -306,7 +306,7 @@ body{background:radial-gradient(ellipse at 90% 12%,#fff8e9 0,transparent 35%),va
 <script>
 const $=s=>document.querySelector(s);
 const habits=[["affirmations","Affirmations","Set your mindset","✦"],["meditation","Meditation","Quiet focus","◉"],["breathing","Breathing practice","Reset and recharge","〰"],["training","Training / movement","Strength, cardio or mobility","↗"],["reading","Reading & learning","Invest in your growth","▤"],["deepwork","Deep work","Focused progress on priorities","⌁"],["nutrition","Healthy nutrition","Eat according to your plan","◇"],["water","Drink enough water","Stay hydrated","💧"],["journal","Journal & gratitude","Reflect on the day","✎"]];
-const defaults=[{t:"Plan the day's top 3 outcomes",tag:"Planning",done:false},{t:"Move one important project forward",tag:"Priority",done:false}];
+const defaults=[];
 let selected=new Date();selected.setHours(0,0,0,0);let store={};let plannedTasks=[];let goals=[];
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function load(){try{store=JSON.parse(localStorage.getItem("maxfit-days")||"{}");plannedTasks=JSON.parse(localStorage.getItem("maxfit-planned")||"[]");goals=JSON.parse(localStorage.getItem("maxfit-goals")||"[]")}catch(e){store={};plannedTasks=[];goals=[]}}
@@ -368,4 +368,4 @@ document.getElementById("desktopRefresh").addEventListener("click",()=>window.lo
 const mobileDevice=window.matchMedia("(max-width: 900px), (pointer: coarse)").matches;
 if(mobileDevice){show("day");}
 
-</script><script src="trello-sync.js?v=9"></script></body></html>
+</script><script src="trello-sync.js?v=10"></script></body></html>

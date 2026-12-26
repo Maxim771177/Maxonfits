@@ -178,3 +178,9 @@ test("cards finished outside My Day leave today; ones ticked in My Day stay", as
   expect(ctx.store["2026-12-07"].tasks.map((x) => x.t)).toEqual(["stale"]);
   expect(t.writes).toEqual([]);
 });
+test("unfinished demo tasks are removed; finished, own and Trello ones stay", async () => {
+  const demo = "Plan the day's top 3 outcomes";
+  const ctx = context({ store: { [today]: { tasks: [{ id: "task-" + today + "-0", t: demo }, { id: "task-" + today + "-1", t: demo, done: true }, { id: "task-1600000000000", t: demo }] } } });
+  await syncOnce(fake().api, ctx, NOW);
+  expect(ctx.store[today].tasks.map((x) => x.id)).toEqual(["task-" + today + "-1", "task-1600000000000"]);
+});
