@@ -1,74 +1,150 @@
 /**
- * MAX & FITS — Trello OAuth 2.0 backend (Cloudflare Worker)
- * Required Worker vars: TRELLO_CLIENT_ID, TRELLO_CLIENT_SECRET,
- * REDIRECT_URI, FRONTEND_ORIGIN. Bind KV namespace as TREllo_KV.
+ * MAX & FITS — Trello proxy for a single owner (Cloudflare Worker).
+ *
+ * Secrets (Cloudflare → Worker → Settings → Variables and Secrets):
+ *   TRELLO_KEY, TRELLO_TOKEN  — Trello API key and token
+ *   APP_PASSWORD              — long password the app sends with every request (12+ chars)
+ * Optional variable:
+ *   FRONTEND_ORIGIN           — defaults to https://maxim771177.github.io
  */
-const headers=(env)=>({"content-type":"application/json; charset=utf-8","access-control-allow-origin":env.FRONTEND_ORIGIN,"access-control-allow-credentials":"true","vary":"Origin","cache-control":"no-store"});
-const json=(data,status=200,env)=>new Response(JSON.stringify(data),{status,headers:headers(env)});
-const b64url=(bytes)=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-const random=(n=48)=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return b64url(a)};
-async function token(env,body){
- const r=await fetch("https://auth.atlassian.com/oauth/token",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...body,client_id:env.TRELLO_CLIENT_ID,client_secret:env.TRELLO_CLIENT_SECRET})});
- const d=await r.json();if(!r.ok)throw new Error(d.error_description||d.error||"Trello token request failed");return d;
+const DEFAULT_ORIGIN = "https://maxim771177.github.io";
+const ID = /^[A-Za-z0-9]{8,32}$/;
+
+class HttpError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
 }
-async function accessToken(env){
- const saved=await env.TRELLO_KV.get("trello:tokens","json");
- if(!saved?.refresh_token)throw new Error("Trello is not connected");
- if(saved.expires_at>Date.now()+60000)return saved.access_token;
- const next=await token(env,{grant_type:"refresh_token",refresh_token:saved.refresh_token});
- await env.TRELLO_KV.put("trello:tokens",JSON.stringify({...next,expires_at:Date.now()+next.expires_in*1000}));
- return next.access_token;
+
+const digest = async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+
+async function authorized(request, env) {
+  if (!env.APP_PASSWORD || env.APP_PASSWORD.length < 12) throw new HttpError(503, "APP_PASSWORD is not configured");
+  const header = request.headers.get("Authorization") || "";
+  const given = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const [a, b] = await Promise.all([digest(given), digest(env.APP_PASSWORD)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
 }
-async function trello(env,path,init={}){
- const access=await accessToken(env);
- const r=await fetch("https://api.trello.com/1/"+path,{...init,headers:{...(init.headers||{}),authorization:"Bearer "+access}});
- const body=await r.text();if(!r.ok)throw new Error("Trello API "+r.status+": "+body.slice(0,300));
- return body?JSON.parse(body):{};
+
+async function trello(env, method, path, params) {
+  if (!env.TRELLO_KEY || !env.TRELLO_TOKEN) throw new HttpError(503, "Trello is not configured");
+  const url = new URL("https://api.trello.com/1/" + path);
+  for (const [k, v] of Object.entries(params || {})) url.searchParams.set(k, v);
+  const r = await fetch(url, {
+    method,
+    headers: { authorization: `OAuth oauth_consumer_key="${env.TRELLO_KEY}", oauth_token="${env.TRELLO_TOKEN}"` },
+  });
+  if (!r.ok) throw new HttpError(502, "Trello error " + r.status);
+  return r.json();
 }
+
+const needName = (v) => {
+  if (typeof v !== "string" || !v.trim()) throw new HttpError(400, "Name is empty");
+  return v.trim();
+};
+
+const needId = (v) => {
+  if (typeof v !== "string" || !ID.test(v)) throw new HttpError(400, "Invalid id");
+  return v;
+};
+
+// Only the fields that were actually sent are forwarded, so a partial update never erases the rest.
+function cardFields(body) {
+  const out = {};
+  if (body.name !== undefined) {
+    if (typeof body.name !== "string" || !body.name.trim()) throw new HttpError(400, "Card name is empty");
+    out.name = body.name.trim();
+  }
+  if (body.desc !== undefined) out.desc = String(body.desc);
+  if (body.due !== undefined) out.due = body.due === null ? "null" : String(body.due);
+  if (body.dueComplete !== undefined) out.dueComplete = String(body.dueComplete === true);
+  if (body.closed !== undefined) out.closed = String(body.closed === true);
+  if (body.idList !== undefined) out.idList = needId(body.idList);
+  return out;
+}
+
+async function readBody(request) {
+  try {
+    const body = await request.json();
+    if (body && typeof body === "object") return body;
+  } catch {}
+  throw new HttpError(400, "Invalid JSON");
+}
+
+const CARD = "id,name,desc,due,dueComplete,idList,idBoard,closed,dateLastActivity,url";
+
+async function route(request, env, path) {
+  const method = request.method;
+  let m;
+  if (method === "GET" && path === "/api/status") {
+    await trello(env, "GET", "members/me", { fields: "id" });
+    return { connected: true };
+  }
+  if (method === "GET" && path === "/api/boards")
+    return trello(env, "GET", "members/me/boards", { filter: "open", fields: "id,name,url" });
+  if (method === "GET" && (m = path.match(/^\/api\/boards\/([^/]+)\/lists$/)))
+    return trello(env, "GET", `boards/${needId(m[1])}/lists`, { filter: "open", fields: "id,name,pos" });
+  if (method === "GET" && (m = path.match(/^\/api\/boards\/([^/]+)\/cards$/)))
+    return trello(env, "GET", `boards/${needId(m[1])}/cards`, { filter: "open", fields: CARD });
+  if (method === "POST" && path === "/api/cards") {
+    const fields = cardFields(await readBody(request));
+    if (!fields.name || !fields.idList) throw new HttpError(400, "name and idList are required");
+    return trello(env, "POST", "cards", fields);
+  }
+  if (method === "PATCH" && (m = path.match(/^\/api\/cards\/([^/]+)$/))) {
+    const fields = cardFields(await readBody(request));
+    if (!Object.keys(fields).length) throw new HttpError(400, "Nothing to update");
+    return trello(env, "PUT", `cards/${needId(m[1])}`, fields);
+  }
+  // Habits: one list per board, one card per habit, one check item per day.
+  if (method === "POST" && (m = path.match(/^\/api\/boards\/([^/]+)\/lists$/))) {
+    const { name } = await readBody(request);
+    return trello(env, "POST", "lists", { idBoard: needId(m[1]), name: needName(name), pos: "bottom" });
+  }
+  if (method === "GET" && (m = path.match(/^\/api\/boards\/([^/]+)\/checklists$/)))
+    return trello(env, "GET", `boards/${needId(m[1])}/checklists`, { fields: "id,idCard,name", checkItem_fields: "name,state" });
+  if (method === "POST" && (m = path.match(/^\/api\/cards\/([^/]+)\/checklists$/))) {
+    const { name } = await readBody(request);
+    return trello(env, "POST", `cards/${needId(m[1])}/checklists`, { name: needName(name) });
+  }
+  if (method === "POST" && (m = path.match(/^\/api\/checklists\/([^/]+)\/items$/))) {
+    const { name } = await readBody(request);
+    return trello(env, "POST", `checklists/${needId(m[1])}/checkItems`, { name: needName(name), pos: "bottom" });
+  }
+  if (method === "PATCH" && (m = path.match(/^\/api\/cards\/([^/]+)\/items\/([^/]+)$/))) {
+    const { done } = await readBody(request);
+    return trello(env, "PUT", `cards/${needId(m[1])}/checkItem/${needId(m[2])}`, { state: done === true ? "complete" : "incomplete" });
+  }
+  throw new HttpError(404, "Not found");
+}
+
 export default {
- async fetch(request,env){
-  const url=new URL(request.url);
-  if(request.method==="OPTIONS")return new Response(null,{headers:{"access-control-allow-origin":env.FRONTEND_ORIGIN,"access-control-allow-credentials":"true","access-control-allow-methods":"GET,POST,PATCH,OPTIONS","access-control-allow-headers":"content-type","access-control-max-age":"86400","vary":"Origin"}});
-  if(request.headers.get("Origin") && request.headers.get("Origin")!==env.FRONTEND_ORIGIN)return new Response("Origin not allowed",{status:403});
-  try{
-   if(url.pathname==="/health")return json({ok:true,service:"max-fits-trello"},200,env);
-   if(url.pathname==="/auth/start"){
-    const state=random(32),verifier=random(64),challenge=b64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
-    await env.TRELLO_KV.put("oauth:"+state,JSON.stringify({verifier,created:Date.now()}),{expirationTtl:600});
-    const p=new URLSearchParams({client_id:env.TRELLO_CLIENT_ID,scope:"read:board:trello write:board:trello offline_access",redirect_uri:env.REDIRECT_URI,response_type:"code",prompt:"consent",state,code_challenge:challenge,code_challenge_method:"S256"});
-    return Response.redirect("https://auth.atlassian.com/authorize?"+p,302);
-   }
-   if(url.pathname==="/oauth/callback"){
-    const code=url.searchParams.get("code"),state=url.searchParams.get("state"),err=url.searchParams.get("error");
-    if(err) return Response.redirect(env.FRONTEND_ORIGIN+"?trello_error="+encodeURIComponent(err),302);
-    if(!code||!state)return new Response("Missing OAuth code/state", {status:400});
-    const raw=await env.TRELLO_KV.get("oauth:"+state,"json");if(!raw||Date.now()-raw.created>600000)return new Response("OAuth state expired or invalid",{status:400});
-    await env.TRELLO_KV.delete("oauth:"+state);
-    const t=await token(env,{grant_type:"authorization_code",code,redirect_uri:env.REDIRECT_URI,code_verifier:raw.verifier});
-    await env.TRELLO_KV.put("trello:tokens",JSON.stringify({...t,expires_at:Date.now()+t.expires_in*1000}));
-    return Response.redirect(env.FRONTEND_ORIGIN+"?trello=connected",302);
-   }
-   if(url.pathname==="/api/status"){
-    const saved=await env.TRELLO_KV.get("trello:tokens","json");return json({connected:!!saved?.refresh_token});
-   }
-   if(url.pathname==="/api/me")return json(await trello(env,"members/me?fields=id,username,fullName"),200,env);
-   if(url.pathname==="/api/boards")return json(await trello(env,"members/me/boards?filter=open&fields=id,name,url"),200,env);
-   if(url.pathname==="/api/boards"&&request.method==="POST"){
-    const body=await request.json();return json(await trello(env,"boards",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),200,env);
-   }
-   if(url.pathname==="/api/cards"&&request.method==="POST"){
-    const body=await request.json();const p=new URLSearchParams({idList:body.idList,name:body.name,desc:body.desc||""});
-    return json(await trello(env,"cards",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:p}),200,env);
-   }
-   if(url.pathname==="/api/cards"&&request.method==="PATCH"){
-    const body=await request.json();const p=new URLSearchParams({name:body.name||"",desc:body.desc||"",due:body.due||"",closed:String(!!body.closed)});
-    return json(await trello(env,"cards/"+encodeURIComponent(body.id),{method:"PUT",headers:{"content-type":"application/x-www-form-urlencoded"},body:p}),200,env);
-   }
-   const listMatch=url.pathname.match(/^\/api\/boards\/([^/]+)\/lists$/);
-   if(listMatch)return json(await trello(env,"boards/"+encodeURIComponent(listMatch[1])+"/lists?filter=open"),200,env);
-   const cardMatch=url.pathname.match(/^\/api\/lists\/([^/]+)\/cards$/);
-   if(cardMatch)return json(await trello(env,"lists/"+encodeURIComponent(cardMatch[1])+"/cards?filter=open"),200,env);
-   return json({error:"Not found"},404,env);
-  }catch(e){return json({error:e.message||"Internal error"},500,env)}
- }
+  async fetch(request, env) {
+    const allowed = env.FRONTEND_ORIGIN || DEFAULT_ORIGIN;
+    const cors = { "access-control-allow-origin": allowed, vary: "Origin", "cache-control": "no-store" };
+    const json = (data, status = 200) =>
+      new Response(JSON.stringify(data), { status, headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
+
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== allowed) return json({ error: "Origin not allowed" }, 403);
+    if (request.method === "OPTIONS")
+      return new Response(null, {
+        status: 204,
+        headers: {
+          ...cors,
+          "access-control-allow-methods": "GET,POST,PATCH,OPTIONS",
+          "access-control-allow-headers": "authorization,content-type",
+          "access-control-max-age": "86400",
+        },
+      });
+
+    const path = new URL(request.url).pathname;
+    if (path === "/health") return json({ ok: true, service: "max-fits-trello" });
+    try {
+      if (!(await authorized(request, env))) return json({ error: "Wrong password" }, 401);
+      return json(await route(request, env, path));
+    } catch (e) {
+      return json({ error: e instanceof HttpError ? e.message : "Internal error" }, e.status || 500);
+    }
+  },
 };
