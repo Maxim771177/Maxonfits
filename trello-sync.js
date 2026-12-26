@@ -336,7 +336,7 @@
     if (el) el.textContent = text;
     document.querySelectorAll("#trelloBtn,#trelloBtn2").forEach((b) => (b.textContent = localStorage.getItem(PASS) ? "Sync Trello" : "Connect Trello"));
     const day = document.getElementById("trelloBtnDay");
-    if (day) day.textContent = !localStorage.getItem(PASS) ? "Connect Trello" : /^Synced/.test(text) ? "✓ " + text : text;
+    if (day) day.textContent = !localStorage.getItem(PASS) ? (text === "Wrong password" ? "Wrong password · tap" : "Connect Trello") : /^Synced/.test(text) ? "✓ " + text : text;
   }
 
   async function sync(manual) {
@@ -363,24 +363,48 @@
 
   const schedule = () => { clearTimeout(timer); timer = setTimeout(sync, 1500); };
 
+  // The password is checked before it is saved, so a wrong one is reported right in the dialog.
+  async function checkPassword(value) {
+    let r;
+    try {
+      r = await fetch(WORKER + "/api/status", { headers: { authorization: "Bearer " + value } });
+    } catch {
+      return "Cannot reach the server. Check the internet connection or VPN.";
+    }
+    if (r.ok) return "";
+    if (r.status === 401) return "Wrong password. Try again.";
+    const data = await r.json().catch(() => ({}));
+    return "Server error: " + (data.error || "HTTP " + r.status);
+  }
+
   function askPassword() {
     const dialog = document.createElement("dialog");
-    dialog.innerHTML = '<form method="dialog" style="display:grid;gap:10px;min-width:240px"><strong>Connect Trello</strong><label>App password<br><input type="password" autocomplete="current-password" style="width:100%;font-size:16px;padding:8px"></label><button class="btn primary" value="ok">Connect</button><button class="btn" value="" formnovalidate>Cancel</button></form>';
+    dialog.innerHTML = '<form style="display:grid;gap:10px;min-width:240px;max-width:300px"><strong>Connect Trello</strong><label>App password<br><input type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" style="width:100%;font-size:16px;padding:8px"></label><label style="font-size:13px"><input type="checkbox"> Show password</label><div role="alert" style="font-size:13px;font-weight:700;color:#d92d20"></div><button class="btn primary" type="submit">Connect</button><button class="btn" type="button">Cancel</button></form>';
     document.body.appendChild(dialog);
-    dialog.addEventListener("close", () => {
-      const value = dialog.querySelector("input").value;
-      if (dialog.returnValue === "ok" && value) {
-        localStorage.setItem(PASS, value);
-        if (!state.since) {
-          state.since = Date.now();
-          plannedTasks.forEach((p) => { if (!p.trelloId) p.local = true; });
-          localSave();
-          writeState();
-        }
-        sync(true);
+    const form = dialog.querySelector("form"), input = form.querySelector("input"), show = form.querySelector("[type=checkbox]"), note = form.querySelector("[role=alert]"), ok = form.querySelector("[type=submit]");
+    show.onchange = () => (input.type = show.checked ? "text" : "password");
+    form.querySelector("[type=button]").onclick = () => dialog.close();
+    dialog.addEventListener("close", () => dialog.remove());
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (!value) return (note.textContent = "Type the password.");
+      ok.disabled = true;
+      note.textContent = "Checking…";
+      const error = await checkPassword(value);
+      ok.disabled = false;
+      if (error) return (note.textContent = error);
+      if (!dialog.open) return; // cancelled while checking
+      localStorage.setItem(PASS, value);
+      if (!state.since) {
+        state.since = Date.now();
+        plannedTasks.forEach((p) => { if (!p.trelloId) p.local = true; });
+        localSave();
+        writeState();
       }
-      dialog.remove();
-    });
+      dialog.close();
+      sync(true);
+    };
     dialog.showModal();
   }
 
