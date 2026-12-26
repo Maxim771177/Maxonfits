@@ -397,11 +397,12 @@
   document.head.appendChild(style);
 
   // Move a task between a day and the planner without losing its Trello card or timer.
-  function toDay(item, from, date) {
+  function toDay(item, from, date, done) {
     from.splice(from.indexOf(item), 1);
     if (!item.id) Object.assign(item, { id: "task-" + Date.now(), tag: "Planned", done: false, elapsedSec: 0 });
     delete item.carriedFrom;
     item.added = true;
+    if (done) item.done = true;
     (store[date] || (store[date] = newDay())).tasks.unshift(item);
     changed();
   }
@@ -415,7 +416,7 @@
     changed();
   }
   function datePick(item, from) {
-    const box = el("label", "mf-chip mf-date", "📅 Date"), input = el("input", "");
+    const box = el("label", "mf-chip mf-date", "📅 Move"), input = el("input", "");
     input.type = "date";
     input.min = dayKey(new Date());
     input.setAttribute("aria-label", "Move to a date");
@@ -487,21 +488,21 @@
       if (!items.length) host.append(el("div", "mf-why", empty));
       items.forEach((item) => host.append(row(item, buttons(item))));
     };
-    group("Day tasks", daily, "Nothing from Trello for this day.", (item) => [
+    const off = !localStorage.getItem(PASS) && "Trello is not connected on this device. Tap Connect Trello.";
+    // The week runs from Monday to Sunday.
+    const monday = addDays(selected, -((selected.getDay() + 6) % 7));
+    const range = shortDate(dayKey(monday)) + " – " + shortDate(dayKey(addDays(monday, 6)));
+    group("Daily tasks", daily, off || "No tasks for this day.", (item) => [
       chip("Add to My Day", () => { item.added = true; changed(); }),
-      chip("Later", () => {
-        day.tasks.splice(day.tasks.indexOf(item), 1);
-        delete item.carriedFrom;
-        const next = dayKey(addDays(selected, 1));
-        (store[next] || (store[next] = newDay())).tasks.push(item);
-        changed();
-        toast("Moved to the next day");
-      }),
-      chip("✎ Why", () => editMeta(item)), datePick(item, day.tasks)]);
-    group("Weekly tasks", weekly, "No weekly tasks in Trello.", (item) => [
+      datePick(item, day.tasks),
+      chip("✓ Done", () => { item.added = item.done = true; stopTaskTimer(item); changed(); }),
+      chip("✎ Why", () => editMeta(item))]);
+    group("Week tasks (" + range + ")", weekly, off || "No tasks for this week.", (item) => [
       chip("Add to My Day", () => toDay(item, plannedTasks, dayKey(selected))),
-      chip("Later", () => { item.bucket = "next"; changed(); toast("Moved to next week"); }),
-      chip("✎ Why", () => editMeta(item)), datePick(item, plannedTasks)]);
+      datePick(item, plannedTasks),
+      chip("Next week", () => { item.bucket = "next"; changed(); toast("Moved to next week"); }),
+      chip("✓ Done", () => toDay(item, plannedTasks, dayKey(new Date()), true)),
+      chip("✎ Why", () => editMeta(item))]);
   };
 
   // One card on top (habits and my tasks), Trello suggestions below it.
@@ -517,7 +518,7 @@
     top.append(head, list, old.querySelector(".task-create"));
     old.remove();
     bottom.classList.add("mf-planner");
-    bottom.querySelector("h2").textContent = "From Trello";
+    bottom.querySelector("h2").textContent = "Tasks";
     bottom.querySelectorAll(".pill, p.muted, .inputrow").forEach((n) => (n.style.display = "none"));
   }
   arrange();
