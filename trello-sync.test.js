@@ -167,3 +167,14 @@ test("overdue goals do not flood today; English list names work", async () => {
   expect(ctx.store[today]).toBeUndefined();
   expect(ctx.planned.map((x) => [x.t, x.bucket])).toEqual([["en", "week"]]);
 });
+test("cards finished outside My Day leave today; ones ticked in My Day stay", async () => {
+  const old = new Date(2026, 11, 7, 9).toISOString();
+  const t = fake([card("stale", 4, { due: old }), card("mine", 4, { due: old, desc: "My Day: yes" })]);
+  const item = (id) => ({ id: "trello-" + id, t: id, trelloId: id, trelloBoard: "board12", source: "trello", done: true, syncedDone: true, syncedPlace: today, carriedFrom: "2026-12-07" });
+  const ctx = context({ store: { [today]: { tasks: [item("stale"), { ...item("mine"), added: true }] } } });
+  await syncOnce(t.api, ctx, NOW);
+  await syncOnce(t.api, ctx, NOW);
+  expect(ctx.store[today].tasks.map((x) => x.t)).toEqual(["mine"]);
+  expect(ctx.store["2026-12-07"].tasks.map((x) => x.t)).toEqual(["stale"]);
+  expect(t.writes).toEqual([]);
+});

@@ -222,7 +222,17 @@
       if (task.syncedMeta === undefined || meta(task) === task.syncedMeta) annotate(task, hit.card);
       task.trelloBoard = hit.board.id;
       task.done = task.syncedDone = done;
-      if (done) continue;
+      if (done) {
+        // Finished outside My Day: it belongs to its own date, not to today's score.
+        const home = hit.card.due && dayKey(new Date(hit.card.due));
+        if (task.source === "trello" && !task.added && place !== "planner" && home && home < place) {
+          removeTask(ctx, task, place);
+          delete task.carriedFrom;
+          task.syncedPlace = home;
+          insertTask(ctx, task, home);
+        }
+        continue;
+      }
       const next = placeOf(hit.card, hit.list, today);
       if (next === null) { removeTask(ctx, task, place); continue; }
       if (next !== place) { removeTask(ctx, task, place); insertTask(ctx, task, next); }
