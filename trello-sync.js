@@ -4,13 +4,19 @@
   "use strict";
   const WORKER = "https://max-fits-trello.m89099993056.workers.dev";
   const MONTHS = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+  const MONTHS_EN = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+  // English list names mean the same as the Russian ones.
+  const ALIASES = { today: "сегодня", tomorrow: "завтра", done: "сделано", "this week": "на этой неделе", "next week": "на следующей неделе", "to do": "необходимо сделать", "waiting on me": "мяч у меня", habits: "привычки" };
   const LISTS = { today: "сегодня", tomorrow: "завтра", done: "сделано", week: "на этой неделе", inbox: "необходимо сделать", habits: "привычки" };
   const BACKLOG = ["необходимо сделать", "на этой неделе", "на следующей неделе", "мяч у меня"];
 
   const dayKey = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const fromKey = (k) => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-  const listKind = (list) => (list ? list.name.toLowerCase() : "");
+  const listKind = (list) => {
+    const name = list ? list.name.toLowerCase() : "";
+    return ALIASES[name.replace(/^[^a-zа-яё]+/, "").trim()] || name;
+  };
 
   const CATEGORIES = ["Work With Me 1", "Work With Me 2", "Study With Me 1", "Study With Me 2", "Max and Rise", "Finance", "Health", "Family", "Self-development", "Other"];
   function guessCategory(name) {
@@ -22,17 +28,20 @@
     if (/With Me/.test(cat)) return "Money: monetizing my YouTube channels";
     return cat === "Max and Rise" ? "Mission: personal growth, for the soul" : "";
   }
-  const meta = (task) => JSON.stringify([task.why || "", task.cat || ""]);
+  const meta = (task) => JSON.stringify([task.why || "", task.cat || "", ...(task.added ? [1] : [])]);
   function readMeta(desc) {
     const line = (label) => (new RegExp("^" + label + ": *(.*)$", "m").exec(desc || "") || [])[1] || "";
-    return { why: line("Why"), cat: line("Category") };
+    return { why: line("Why"), cat: line("Category"), added: line("My Day") === "yes" };
   }
   function writeMeta(desc, task) {
-    const rest = (desc || "").split("\n").filter((l) => !/^(Why|Category):/.test(l)).join("\n").trim();
-    return [rest, task.why && "Why: " + task.why, task.cat && "Category: " + task.cat].filter(Boolean).join("\n");
+    const rest = (desc || "").split("\n").filter((l) => !/^(Why|Category|My Day):/.test(l)).join("\n").trim();
+    return [rest, task.why && "Why: " + task.why, task.cat && "Category: " + task.cat, task.added && "My Day: yes"].filter(Boolean).join("\n");
   }
 
   const isDefault = (task) => /^task-\d{4}-/.test(task.id || "");
+
+  // A Trello card planned for a day is only a suggestion until it is added to My Day.
+  const inMyDay = (task) => !!(task.added || task.done || task.source !== "trello");
 
   // Unfinished tasks from the last week move to today and keep the date they were planned for.
   function carryOver(store, today, newDay) {
@@ -56,8 +65,8 @@
     const found = [];
     for (const shift of [0, 1]) {
       const d = new Date(now.getFullYear(), now.getMonth() + shift, 1);
-      const wanted = MONTHS[d.getMonth()] + " " + d.getFullYear();
-      const board = all.find((b) => b.name.toLowerCase().includes(wanted));
+      const wanted = [MONTHS, MONTHS_EN].map((names) => names[d.getMonth()] + " " + d.getFullYear());
+      const board = all.find((b) => wanted.some((w) => b.name.toLowerCase().includes(w)));
       if (!board) continue;
       const [lists, cards] = await Promise.all([api("GET", `/api/boards/${board.id}/lists`), api("GET", `/api/boards/${board.id}/cards`)]);
       const find = (part) => lists.find((l) => listKind(l).includes(part));
@@ -71,7 +80,7 @@
   function target(boards, place, today, bucket) {
     const board = (place !== "planner" && boards.find((b) => b.month === place.slice(0, 7))) || boards[0];
     let list = board.find(LISTS.inbox), due = null;
-    if (place === "planner" && bucket !== "later") list = board.find(LISTS.week) || list;
+    if (place === "planner" && bucket !== "later") list = board.find(bucket === "next" ? "на следующей неделе" : LISTS.week) || list;
     if (place === dayKey(today)) list = board.find(LISTS.today) || list;
     else if (place === dayKey(addDays(today, 1))) list = board.find(LISTS.tomorrow) || list;
     else if (place !== "planner") { const d = fromKey(place); d.setHours(9); due = d.toISOString(); }
@@ -87,7 +96,9 @@
     if (card.due) {
       const due = dayKey(new Date(card.due));
       if (due >= dayKey(today)) return due;
-      return BACKLOG.some((part) => kind.includes(part)) ? "planner" : dayKey(today); // overdue
+      // Overdue: only day lists follow you to today, goals and ideas do not.
+      if (kind.includes(LISTS.today) || kind.includes(LISTS.tomorrow)) return dayKey(today);
+      return BACKLOG.some((part) => kind.includes(part)) ? "planner" : null;
     }
     if (kind.includes(LISTS.today)) return dayKey(today);
     if (kind.includes(LISTS.tomorrow)) return dayKey(addDays(today, 1));
@@ -112,6 +123,7 @@
         if (!isNew(task, place, ctx.state)) continue;
         if (place === "planner" && !task.bucket) task.bucket = "week";
         task.cat = task.cat || guessCategory(task.t);
+        if (place !== "planner" && task.source !== "trello") task.added = true;
         const to = target(boards, place, today, task.bucket);
         const body = { name: task.t, idList: to.list.id };
         if (to.due) body.due = to.due;
@@ -168,13 +180,17 @@
 
   function insertTask(ctx, task, place) {
     if (place === "planner") ctx.planned.push(task);
-    else (ctx.store[place] || (ctx.store[place] = ctx.newDay())).tasks.push(task);
+    else {
+      if (!task.id) Object.assign(task, { id: "trello-" + task.trelloId, tag: "Trello", done: false, elapsedSec: 0 });
+      (ctx.store[place] || (ctx.store[place] = ctx.newDay())).tasks.push(task);
+    }
   }
 
   function annotate(task, card) {
     const found = readMeta(card.desc);
     task.cat = found.cat || guessCategory(card.name);
     task.why = found.why;
+    task.added = found.added;
     task.syncedMeta = meta(task);
   }
 
@@ -228,7 +244,7 @@
   // Habits live in their own list: a card per habit per month, a check item per day.
   async function syncHabits(api, board, ctx, today) {
     let list = board.find(LISTS.habits);
-    if (!list) list = await api("POST", `/api/boards/${board.id}/lists`, { name: "🔁 Привычки" });
+    if (!list) list = await api("POST", `/api/boards/${board.id}/lists`, { name: "🔁 Habits" });
     const checklists = await api("GET", `/api/boards/${board.id}/checklists`);
     const month = dayKey(today).slice(0, 7);
     const length = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
@@ -240,7 +256,7 @@
       let card = board.cards.find((c) => c.idList === list.id && c.desc === tag);
       if (!card) { await pause(); card = await api("POST", "/api/cards", { idList: list.id, name: title, desc: tag }); }
       let checklist = checklists.find((c) => c.idCard === card.id);
-      if (!checklist) { await pause(); checklist = { ...(await api("POST", `/api/cards/${card.id}/checklists`, { name: "Дни" })), checkItems: [] }; }
+      if (!checklist) { await pause(); checklist = { ...(await api("POST", `/api/cards/${card.id}/checklists`, { name: "Days" })), checkItems: [] }; }
       const items = new Map(checklist.checkItems.map((i) => [Number(i.name), i]));
       for (let day = 1; day <= length; day++) {
         if (items.has(day)) continue;
@@ -272,11 +288,12 @@
     await push(api, boards, ctx, today);
     pull(boards, ctx, today);
     ctx.persist();
+    if (ctx.pulled) ctx.pulled(); // show tasks now: setting up habits takes a while
     if (ctx.habits) await syncHabits(api, boards[0], ctx, today);
     return boards[0].name;
   }
 
-  if (typeof module !== "undefined") { module.exports = { syncOnce, dayKey, carryOver, guessCategory }; return; }
+  if (typeof module !== "undefined") { module.exports = { syncOnce, dayKey, carryOver, guessCategory, inMyDay }; return; }
 
   /* ---------- browser wiring ---------- */
   const PASS = "maxfit-trello-pass", STATE = "maxfit-trello-state";
@@ -312,7 +329,7 @@
     const view = () => JSON.stringify([store, plannedTasks]);
     const before = view();
     try {
-      const board = await syncOnce(api, { store, planned: plannedTasks, state, persist: () => { localSave(); writeState(); }, habits: habits.map((h) => [h[0], h[1]]), progress: status, pause: () => new Promise((r) => setTimeout(r, 150)), newDay: () => ({ habits: {}, tasks: defaults.map((x) => ({ ...x })) }) }, new Date());
+      const board = await syncOnce(api, { store, planned: plannedTasks, state, persist: () => { localSave(); writeState(); }, habits: habits.map((h) => [h[0], h[1]]), progress: status, pulled: () => view() !== before && render(), pause: () => new Promise((r) => setTimeout(r, 150)), newDay: () => ({ habits: {}, tasks: defaults.map((x) => ({ ...x })) }) }, new Date());
       status("Synced " + new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }));
       if (manual) toast("Synced with " + board);
     } catch (e) {
@@ -351,13 +368,6 @@
 
   save = function () { localSave(); schedule(); };
 
-  // A linked planner item removed by the user must not be imported again.
-  document.addEventListener("click", (e) => {
-    const button = e.target.closest && e.target.closest("[data-remove-planned]");
-    const item = button && plannedTasks[+button.dataset.removePlanned];
-    if (item && item.trelloId) { state.dismissed.push(item.trelloId); writeState(); }
-  }, true);
-
   const newDay = () => ({ habits: {}, tasks: defaults.map((x) => ({ ...x })) });
   const shortDate = (k) => fromKey(k).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; return n; };
@@ -365,7 +375,7 @@
   const changed = () => { save(); render(); };
 
   const style = document.createElement("style");
-  style.textContent = ".mf-why{font-size:12px;opacity:.75;margin-bottom:2px}.mf-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mf-chip{font:inherit;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid #9bd8cc;background:transparent;color:inherit;cursor:pointer}.mf-overdue{box-shadow:inset 4px 0 0 #d92d20}.mf-overdue .taskname,.mf-red{color:#d92d20}.mf-group{font-weight:700;margin:14px 0 6px}.mf-item{padding:10px 0;border-bottom:1px solid rgba(128,128,128,.2)}dialog{border:1px solid #9bd8cc;border-radius:14px}html body #day .card.mf-planner{background:#fff!important;color:#10231f!important;border:1px solid #9bd8cc!important}html body #day .card.mf-planner h2,html body #day .card.mf-planner p,html body #day .card.mf-planner .muted,html body #day .card.mf-planner .mf-why,html body #day .card.mf-planner .mf-group,html body #day .card.mf-planner .taskname,html body #day .card.mf-planner .mf-chip{color:#10231f!important}html body #day .card.mf-planner .mf-overdue .taskname{color:#d92d20!important}#trelloBtnDay{display:block;margin-top:8px;font-size:12px;padding:4px 10px}";
+  style.textContent = ".mf-why{font-size:12px;opacity:.75;margin-bottom:2px}.mf-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mf-chip{font:inherit;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid #9bd8cc;background:transparent;color:inherit;cursor:pointer}.mf-overdue{box-shadow:inset 4px 0 0 #d92d20}.mf-overdue .taskname,.mf-red{color:#d92d20}.mf-date{position:relative;overflow:hidden}html body .mf-date input{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;opacity:0!important;font-size:16px!important;border-radius:0!important}.mf-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;cursor:pointer}.mf-group{font-weight:700;margin:14px 0 6px}.mf-item{padding:10px 0;border-bottom:1px solid rgba(128,128,128,.2)}dialog{border:1px solid #9bd8cc;border-radius:14px}html body #day .card.mf-planner{background:#fff!important;color:#10231f!important;border:1px solid #9bd8cc!important}html body #day .card.mf-planner h2,html body #day .card.mf-planner p,html body #day .card.mf-planner .muted,html body #day .card.mf-planner .mf-why,html body #day .card.mf-planner .mf-group,html body #day .card.mf-planner .taskname,html body #day .card.mf-planner .mf-chip{color:#10231f!important}html body #day .card.mf-planner .mf-overdue .taskname,html body #day .card.mf-planner .mf-red{color:#d92d20!important}#day .day-columns{grid-template-columns:minmax(0,1fr)!important}.mf-mine{margin-top:18px;border-top:1px solid rgba(128,128,128,.2);padding-top:14px}#trelloBtnDay{display:block;margin-top:8px;font-size:12px;padding:4px 10px}";
   document.head.appendChild(style);
 
   // Move a task between a day and the planner without losing its Trello card or timer.
@@ -373,6 +383,7 @@
     from.splice(from.indexOf(item), 1);
     if (!item.id) Object.assign(item, { id: "task-" + Date.now(), tag: "Planned", done: false, elapsedSec: 0 });
     delete item.carriedFrom;
+    item.added = true;
     (store[date] || (store[date] = newDay())).tasks.unshift(item);
     changed();
   }
@@ -380,17 +391,19 @@
     from.splice(from.indexOf(item), 1);
     stopTaskTimer(item);
     delete item.carriedFrom;
+    item.added = false;
     item.bucket = bucket;
     plannedTasks.push(item);
     changed();
   }
   function datePick(item, from) {
-    const input = el("input", "mf-chip");
+    const box = el("label", "mf-chip mf-date", "📅 Date"), input = el("input", "");
     input.type = "date";
     input.min = dayKey(new Date());
     input.setAttribute("aria-label", "Move to a date");
     input.onchange = () => input.value && toDay(item, from, input.value);
-    return input;
+    box.append(input);
+    return box;
   }
   function editMeta(item) {
     const dialog = document.createElement("dialog");
@@ -432,38 +445,76 @@
     });
   }
 
+  function row(item, buttons) {
+    const box = el("div", "mf-item");
+    const late = !item.done && item.carriedFrom;
+    if (late) box.classList.add("mf-overdue");
+    box.append(whyLine(item), el("div", "taskname", item.t));
+    if (late) box.append(el("div", "mf-why mf-red", "Not done · planned for " + shortDate(item.carriedFrom)));
+    const actions = el("div", "mf-actions");
+    actions.append(...buttons);
+    box.append(actions);
+    return box;
+  }
+
   renderPlanner = function () {
     const host = document.getElementById("plannedTasks");
     if (!host) return;
     host.textContent = "";
-    document.getElementById("plannedCount").textContent = plannedTasks.length + " planned";
-    for (const [bucket, title] of [["week", "Weekly tasks"], ["later", "Later / backlog"]]) {
-      const items = plannedTasks.filter((t) => (t.bucket || "later") === bucket);
+    const day = store[dayKey(selected)];
+    const daily = day ? day.tasks.filter((t) => !inMyDay(t)) : [];
+    const weekly = plannedTasks.filter((t) => t.bucket === "week");
+    const group = (title, items, empty, buttons) => {
       host.append(el("div", "mf-group", title + " · " + items.length));
-      items.sort((a, b) => (a.cat || "~").localeCompare(b.cat || "~"));
-      for (const item of items) {
-        const row = el("div", "mf-item");
-        const overdue = item.due && dayKey(new Date(item.due)) < dayKey(new Date());
-        if (overdue) row.classList.add("mf-overdue");
-        row.append(whyLine(item), el("div", "taskname", item.t));
-        const actions = el("div", "mf-actions");
-        const remove = chip("×");
-        remove.dataset.removePlanned = plannedTasks.indexOf(item);
-        remove.onclick = () => { plannedTasks.splice(plannedTasks.indexOf(item), 1); save(); render(); };
-        actions.append(
-          chip("Add to My Day", () => toDay(item, plannedTasks, dayKey(selected))),
-          chip(bucket === "week" ? "Later" : "This week", () => { item.bucket = bucket === "week" ? "later" : "week"; changed(); }),
-          chip("✎ Why", () => editMeta(item)), datePick(item, plannedTasks), remove);
-        row.append(actions);
-        host.append(row);
-      }
-    }
+      if (!items.length) host.append(el("div", "mf-why", empty));
+      items.forEach((item) => host.append(row(item, buttons(item))));
+    };
+    group("Day tasks", daily, "Nothing from Trello for this day.", (item) => [
+      chip("Add to My Day", () => { item.added = true; changed(); }),
+      chip("Later", () => {
+        day.tasks.splice(day.tasks.indexOf(item), 1);
+        delete item.carriedFrom;
+        const next = dayKey(addDays(selected, 1));
+        (store[next] || (store[next] = newDay())).tasks.push(item);
+        changed();
+        toast("Moved to the next day");
+      }),
+      chip("✎ Why", () => editMeta(item)), datePick(item, day.tasks)]);
+    group("Weekly tasks", weekly, "No weekly tasks in Trello.", (item) => [
+      chip("Add to My Day", () => toDay(item, plannedTasks, dayKey(selected))),
+      chip("Later", () => { item.bucket = "next"; changed(); toast("Moved to next week"); }),
+      chip("✎ Why", () => editMeta(item)), datePick(item, plannedTasks)]);
   };
-  document.getElementById("plannedTasks")?.closest(".card")?.classList.add("mf-planner");
+
+  // One card on top (habits and my tasks), Trello suggestions below it.
+  function arrange() {
+    const top = document.getElementById("habitList")?.closest(".card");
+    const list = document.getElementById("dayTasks");
+    const bottom = document.getElementById("plannedTasks")?.closest(".card");
+    if (!top || !list || !bottom) return;
+    const old = list.closest(".card");
+    const head = old.querySelector(".sectionhead");
+    head.querySelector("h2").textContent = "My tasks";
+    head.classList.add("mf-mine");
+    top.append(head, list, old.querySelector(".task-create"));
+    old.remove();
+    bottom.classList.add("mf-planner");
+    bottom.querySelector("h2").textContent = "From Trello";
+    bottom.querySelectorAll(".pill, p.muted, .inputrow").forEach((n) => (n.style.display = "none"));
+  }
+  arrange();
   const baseRender = render;
   render = function () {
     carryOver(store, new Date(new Date().setHours(0, 0, 0, 0)), newDay) && localSave();
-    baseRender();
+    // The page draws and counts only My Day; suggestions go after it, so row indexes stay right.
+    const days = Object.values(store).filter((d) => d.tasks).map((d) => [d, d.tasks]);
+    days.forEach(([d, tasks]) => (d.tasks = tasks.filter(inMyDay)));
+    try {
+      baseRender();
+    } finally {
+      days.forEach(([d, tasks]) => (d.tasks = [...d.tasks, ...tasks.filter((t) => !inMyDay(t))]));
+    }
+    renderPlanner();
     decorateDay();
   };
   render();

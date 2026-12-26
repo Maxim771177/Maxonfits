@@ -1,5 +1,5 @@
 const { test, expect } = require("bun:test");
-const { syncOnce, dayKey } = require("./trello-sync.js");
+const { syncOnce, dayKey, inMyDay } = require("./trello-sync.js");
 
 const NOW = new Date(2026, 11, 26, 12);
 const names = ["📥 Необходимо сделать", "🎯 Главные цели месяца", "🔥 Сегодня", "⏰ Завтра", "✅ Сделано"];
@@ -145,4 +145,25 @@ test("a stale device does not reopen a card finished elsewhere", async () => {
   await syncOnce(t.api, ctx, NOW);
   expect(t.writes).toEqual([]);
   expect(ctx.store[today].tasks[0].done).toBe(true);
+});
+
+test("a Trello card is a suggestion until added to My Day, and the choice reaches other devices", async () => {
+  const t = fake([card("a", 2)]);
+  const phone = context();
+  await syncOnce(t.api, phone, NOW);
+  expect(inMyDay(phone.store[today].tasks[0])).toBe(false);
+  phone.store[today].tasks[0].added = true;
+  await syncOnce(t.api, phone, NOW);
+  const desktop = context();
+  await syncOnce(t.api, desktop, NOW);
+  expect(inMyDay(desktop.store[today].tasks[0])).toBe(true);
+});
+test("overdue goals do not flood today; English list names work", async () => {
+  const past = new Date(2026, 11, 8, 9).toISOString();
+  const t = fake([card("goal", 1, { due: past }), card("en", 5)]);
+  const api = async (m, p, b) => (p.endsWith("/lists") ? [...(await t.api(m, p)), { id: "list5", name: "🗓 This week" }] : t.api(m, p, b));
+  const ctx = context();
+  await syncOnce(api, ctx, NOW);
+  expect(ctx.store[today]).toBeUndefined();
+  expect(ctx.planned.map((x) => [x.t, x.bucket])).toEqual([["en", "week"]]);
 });
